@@ -1,0 +1,18 @@
+{
+  "name": "cade-todo-mundo",
+  "version": "1.0.0",
+  "description": "Esconde-esconde 3D online para até 4 jogadores",
+  "type": "module",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "test": "node test/maps.js && node test/partida.js"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "dependencies": {
+    "three": "^0.188.0",
+    "ws": "^8.23.4"
+  }
+}
