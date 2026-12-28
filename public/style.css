@@ -55,3 +55,4 @@ kbd{font:inherit;background:var(--paper);color:var(--ink);border-radius:5px;padd
 @media(max-height:760px){.side{padding:20px 28px;gap:8px}.side h1{font-size:44px}#roomCode{font-size:46px}}
 @media(max-width:900px){#keys{display:none}#who li{min-width:0}#top{top:auto;bottom:80px}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+.back{color:var(--ink);margin-top:auto;padding:10px 0;align-self:flex-start}

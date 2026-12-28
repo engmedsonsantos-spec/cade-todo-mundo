@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Na Gaveta</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='7' fill='%2358ab55'/><circle cx='16' cy='16' r='10' fill='white'/><path d='M16 11l5 3.6-1.9 5.8h-6.2L11 14.6z' fill='%231d2433'/></svg>">
+<link rel="stylesheet" href="/style.css"><link rel="stylesheet" href="/futebol.css">
+<script type="importmap">{"imports":{"three":"/three/three.module.js"}}</script>
+</head>
+<body class="fut">
+<canvas id="view"></canvas>
+<section id="menu" class="side">
+  <h1>Na Gaveta</h1>
+  <p class="lead">Duelo de faltas, um contra um. Um cobra, o outro é o goleiro, e vocês trocam a cada cobrança.</p>
+  <label for="name">Seu nome</label>
+  <input id="name" maxlength="14" autocomplete="off" placeholder="Como te chamam?">
+  <div id="invite" hidden><p>Você foi desafiado na sala <b id="inviteCode"></b></p><button id="joinInvite" class="go">Aceitar desafio</button></div>
+  <button id="create" class="go">Criar sala</button>
+  <form id="joinForm"><input id="code" maxlength="4" autocomplete="off" aria-label="Código da sala" placeholder="CÓDIGO"><button>Entrar com código</button></form>
+  <p id="error" role="alert"></p>
+  <a class="back" href="/">Escolher outro jogo</a>
+</section>
+<section id="lobby" class="side" hidden>
+  <p class="small">Código da sala</p><h2 id="roomCode"></h2>
+  <button id="copy">Copiar link do desafio</button><input id="link" readonly hidden aria-label="Link do desafio">
+  <ul id="slots"></ul>
+  <fieldset id="cfg">
+    <p>4 faltas e 1 pênalti para cada um</p>
+    <label for="cfgDiff">Nível do robô</label>
+    <select id="cfgDiff"><option value="facil">Fácil</option><option value="normal">Normal</option><option value="dificil">Difícil</option></select>
+  </fieldset>
+  <button id="start" class="go">Começar duelo</button><p id="wait" class="small"></p>
+  <details><summary>Como se joga</summary>
+    <p>Cobrando: mire com o mouse, use A e D para dar efeito, segure o clique para carregar a força e solte para chutar. Força demais perde a direção.</p>
+    <p>No gol: ande com A e D antes do chute e clique onde quer pular. O círculo amarelo mostra para onde a bola está indo.</p>
+    <p>São 4 faltas de lugares diferentes e 1 pênalti para cada um, sempre do mesmo ponto para os dois. No pênalti, o goleiro precisa adivinhar o canto: pule junto com o chute. Empatou? Pênaltis alternados até sair um vencedor.</p></details>
+  <button id="leave">Sair da sala</button>
+</section>
+<div id="hud" hidden>
+  <div id="score"><span class="n0"></span><b class="g0"></b><i id="shotNo"></i><b class="g1"></b><span class="n1"></span></div>
+  <ul id="dots"></ul>
+  <div id="role"></div><div id="big" aria-live="polite"></div>
+  <div id="panel"><div id="powBox">Força do chute<div class="bar"><i id="pow"></i></div></div><div id="effBox">Efeito<div class="bar mid"><i id="eff"></i></div></div></div>
+  <div id="fkeys"></div>
+</div>
+<button id="opt" hidden>Opções</button>
+<section id="pause" class="card" hidden><h2>Opções</h2><label for="vol">Volume</label><input id="vol" type="range" min="0" max="100"><label class="check"><input type="checkbox" id="light"> Gráficos leves (para PC mais fraco)</label><button id="resume" class="go">Voltar ao jogo</button><button id="leave2">Sair da sala</button></section>
+<section id="result" class="card" hidden><h2 id="resTitle"></h2><p id="resText"></p><ol id="resRows"></ol><button id="again" class="go">Revanche</button><p id="resWait" class="small"></p><button id="toLobby">Voltar para a sala</button></section>
+<div id="offline" hidden>Conexão perdida. Tentando voltar…</div>
+<script type="module" src="/futebol.js"></script>
+</body></html>

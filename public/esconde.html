@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Cadê Todo Mundo?</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='7' fill='%23ffcf33'/><rect x='6' y='11' width='20' height='15' rx='2' fill='%23b9783f'/><circle cx='12' cy='18' r='2.4' fill='white'/><circle cx='20' cy='18' r='2.4' fill='white'/><circle cx='12.6' cy='18' r='1.2'/><circle cx='20.6' cy='18' r='1.2'/></svg>">
+<link rel="stylesheet" href="/style.css">
+<script type="importmap">{"imports":{"three":"/three/three.module.js"}}</script>
+</head>
+<body>
+<canvas id="view"></canvas>
+
+<section id="menu" class="side">
+  <h1>Cadê Todo Mundo?</h1>
+  <p class="lead">Vire uma cadeira, uma caixa ou uma geladeira. Fique quieto. Torça para o caçador não desconfiar.</p>
+  <label for="name">Seu nome</label>
+  <input id="name" maxlength="14" autocomplete="off" placeholder="Como te chamam?">
+  <div id="invite" hidden><p>Você foi convidado para a sala <b id="inviteCode"></b></p><button id="joinInvite" class="go">Entrar na sala</button></div>
+  <button id="create" class="go">Criar sala</button>
+  <form id="joinForm"><input id="code" maxlength="4" autocomplete="off" aria-label="Código da sala" placeholder="CÓDIGO"><button>Entrar com código</button></form>
+  <p id="error" role="alert"></p>
+  <a class="back" href="/">Escolher outro jogo</a>
+</section>
+
+<section id="lobby" class="side" hidden>
+  <p class="small">Código da sala</p>
+  <h2 id="roomCode"></h2>
+  <button id="copy">Copiar link do convite</button>
+  <input id="link" readonly hidden aria-label="Link do convite">
+  <ul id="slots"></ul>
+  <fieldset id="cfg">
+    <label for="cfgMap">Mapa</label>
+    <select id="cfgMap"><option value="sorteio">Um diferente por rodada</option></select>
+    <label for="cfgTime">Tempo de caçada</label>
+    <select id="cfgTime"><option value="90">1 min 30 s</option><option value="150">2 min 30 s</option><option value="210">3 min 30 s</option></select>
+    <label class="check"><input type="checkbox" id="cfgBots"> Completar com robôs até 4</label>
+  </fieldset>
+  <button id="start" class="go">Começar partida</button>
+  <p id="wait" class="small"></p>
+  <details><summary>Como se joga</summary>
+    <p>Cada pessoa é o caçador em uma rodada. Quem se esconde tem 25 segundos para virar um objeto e achar um lugar convincente.</p>
+    <p>O caçador atira tinta. Errar gasta tinta, e sem tinta ele perde. De tempos em tempos quem está escondido assobia.</p>
+    <p>Objetos grandes aguentam mais tiros, mas chamam mais atenção.</p></details>
+</section>
+
+<div id="hud" hidden>
+  <div id="top"><span id="phase"></span><strong id="clock"></strong><span id="roundNo"></span></div>
+  <ul id="who"></ul>
+  <ul id="feed" aria-live="polite"></ul>
+  <div id="cross"></div>
+  <div id="ping"></div>
+  <p id="prompt" hidden></p>
+  <div id="stat"></div>
+  <ul id="keys"></ul>
+</div>
+<div id="blind" hidden><h2>Conta até <span id="blindNo"></span></h2><p>Você é o caçador. Todo mundo está se escondendo agora.</p></div>
+<div id="hurt"></div>
+
+<section id="pause" class="card" hidden>
+  <h2 id="pauseTitle">Tudo pronto?</h2><p id="pauseText"></p>
+  <button id="resume" class="go">Clique para jogar</button>
+  <label for="vol">Volume</label><input id="vol" type="range" min="0" max="100">
+  <label class="check"><input type="checkbox" id="light"> Gráficos leves (para PC mais fraco)</label>
+  <div class="row"><button id="quit" hidden>Encerrar partida</button><button id="leave">Sair da sala</button></div>
+</section>
+<section id="result" class="card" hidden><h2 id="resTitle"></h2><p id="resText"></p><ol id="resRows"></ol><p id="resNext" class="small"></p><button id="resOk" class="go" hidden>Voltar para a sala</button></section>
+<div id="offline" hidden>Conexão perdida. Tentando voltar…</div>
+<script type="module" src="/game.js"></script>
+</body>
+</html>

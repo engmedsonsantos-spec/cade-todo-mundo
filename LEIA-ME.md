@@ -1,6 +1,11 @@
-# Cadê Todo Mundo?
+# Jogos: Cadê Todo Mundo? e Na Gaveta
 
-Esconde-esconde 3D no navegador para até 4 jogadores. Quem se esconde vira um objeto do cenário, e o caçador atira tinta no que parecer suspeito.
+A página inicial (`/`) deixa escolher o jogo.
+
+- **Cadê Todo Mundo?** (`/esconde`): esconde-esconde 3D para até 4 jogadores.
+- **Na Gaveta** (`/futebol`): duelo de faltas 1x1, com 4 faltas e 1 pênalti para cada um. Empate vai para pênaltis alternados.
+
+No Cadê Todo Mundo, quem se esconde vira um objeto do cenário, e o caçador atira tinta no que parecer suspeito.
 
 ## Testar no seu computador
 
@@ -28,7 +33,7 @@ Na mesma rede, os colegas entram por `http://IP-DO-SEU-PC:3000`.
 
 No plano gratuito o servidor dorme depois de 15 minutos sem uso, e o primeiro acesso leva cerca de 1 minuto. Salas e placares ficam só na memória e somem quando ele dorme ou reinicia.
 
-## Regras
+## Regras do Cadê Todo Mundo
 
 - Cada pessoa é o caçador em uma rodada.
 - 25 segundos para se esconder. O tempo de caçada é escolhido na sala.
@@ -50,7 +55,15 @@ WASD anda, Shift corre, Espaço pula, mouse olha, Esc solta o mouse.
 Escondido: E vira o objeto na mira, Q e R giram, T assobia.
 Caçador: clique atira.
 
+## Na Gaveta
+
+Cobrando: mouse mira, A e D dão efeito, segurar e soltar o clique chuta. Passar da marca branca de força tira a precisão.
+No gol: A e D andam na linha, clique pula. No pênalti, pule junto com o chute.
+
 ## Onde mexer
+
+- `public/shared/falta.js`: física, posições das faltas e nível do robô do Na Gaveta
+- `public/futebol.js`, `public/estadio.js` e `futebol.js`: tela, estádio e salas do Na Gaveta
 
 - `public/shared/world.js`: tempos, quantidade de tinta e os 3 primeiros mapas
 - `public/shared/mapas-novos.js`: os outros 7 mapas e seus objetos

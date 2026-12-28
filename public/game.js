@@ -109,7 +109,7 @@ function connect(join) {
 }
 function toMenu(err = '') {
   wanted = false; ws?.close(); room = null; game = null; code = null; session.set('sala', null); session.set('token', null); retry = 0; clearActors();
-  document.exitPointerLock?.(); $('offline').hidden = true; $('error').textContent = err; history.replaceState(null, '', '/'); $('invite').hidden = true; show('menu');
+  document.exitPointerLock?.(); $('offline').hidden = true; $('error').textContent = err; history.replaceState(null, '', '/esconde'); $('invite').hidden = true; show('menu');
 }
 function show(what) { // menu | lobby | game
   $('menu').hidden = what !== 'menu'; $('lobby').hidden = what !== 'lobby'; $('hud').hidden = what !== 'game';
@@ -119,7 +119,7 @@ function show(what) { // menu | lobby | game
 /* ---------- mensagens ---------- */
 function on(m) {
   if (m.t === 'err') { if (m.fatal) toMenu(m.m); else feed(m.m); if (!$('lobby').hidden) $('wait').textContent = m.m; }
-  else if (m.t === 'you') { myId = m.id; code = m.code; retry = 0; joining = false; session.set('token', m.token); session.set('sala', code); $('offline').hidden = true; history.replaceState(null, '', '/?sala=' + code); if (!game) show('lobby'); }
+  else if (m.t === 'you') { myId = m.id; code = m.code; retry = 0; joining = false; session.set('token', m.token); session.set('sala', code); $('offline').hidden = true; history.replaceState(null, '', '/esconde?sala=' + code); if (!game) show('lobby'); }
   else if (m.t === 'room') { room = m; drawLobby(); drawWho(); if (m.phase === 'lobby' && game) endGame(); }
   else if (m.t === 'round') startRound(m);
   else if (m.t === 'phase' && game) { game.phase = m.phase; game.end = performance.now() + m.left; sfx.go(); feed(game.seeker === myId ? 'Valendo! Encontre todo mundo.' : 'O caçador está solto!'); hudRole(); }
@@ -221,7 +221,7 @@ $('cfgMap').append(...Object.entries(MAPS).map(([id, m]) => { const o = el('opti
 const cfg = () => send({ t: 'cfg', map: $('cfgMap').value, time: +$('cfgTime').value, bots: $('cfgBots').checked });
 $('cfgMap').onchange = $('cfgTime').onchange = $('cfgBots').onchange = cfg;
 $('start').onclick = () => { audio(); send({ t: 'start' }); lock(); };
-$('copy').onclick = async () => { const u = `${location.origin}/?sala=${code}`; try { await navigator.clipboard.writeText(u); $('copy').textContent = 'Link copiado!'; } catch { $('link').hidden = false; $('link').value = u; $('link').select(); document.execCommand?.('copy'); $('copy').textContent = 'Copie o link abaixo'; } setTimeout(() => $('copy').textContent = 'Copiar link do convite', 2500); };
+$('copy').onclick = async () => { const u = `${location.origin}/esconde?sala=${code}`; try { await navigator.clipboard.writeText(u); $('copy').textContent = 'Link copiado!'; } catch { $('link').hidden = false; $('link').value = u; $('link').select(); document.execCommand?.('copy'); $('copy').textContent = 'Copie o link abaixo'; } setTimeout(() => $('copy').textContent = 'Copiar link do convite', 2500); };
 const enter = c => { const name = $('name').value.trim(); if (!name) { $('error').textContent = 'Escreva seu nome primeiro.'; $('name').focus(); return; } store.set('nome', name); $('error').textContent = 'Conectando…'; audio(); connect({ name, room: c }); };
 $('create').onclick = () => enter(); $('joinInvite').onclick = () => enter($('inviteCode').textContent);
 $('joinForm').onsubmit = e => { e.preventDefault(); const c = $('code').value.trim().toUpperCase(); if (c.length !== 4) $('error').textContent = 'O código tem 4 letras.'; else enter(c); };
