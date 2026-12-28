@@ -57,8 +57,8 @@ Caçador: clique atira.
 
 ## Na Gaveta
 
-Cobrando: mouse mira, A e D dão efeito, segurar e soltar o clique chuta. Passar da marca branca de força tira a precisão.
-No gol: A e D andam na linha, clique pula. No pênalti, pule junto com o chute.
+Cobrando: mouse mira (só o começo da curva aparece), A e D dão efeito, segurar e soltar o clique chuta. Passar da marca branca de força tira a precisão.
+No gol: A e D andam (também com a bola no ar), Espaço pula (com A ou D para o lado, W ou S alto ou baixo) e o clique pula no ponto. É um pulo por cobrança. No pênalti, pule junto com o chute.
 
 ## Onde mexer
 

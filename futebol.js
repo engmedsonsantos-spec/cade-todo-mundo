@@ -35,7 +35,7 @@ class Duel {
   turn() {
     this.spot = this.spots[this.n >> 1] ?? PENALTY; // os dois batem do mesmo lugar; depois das faltas, só pênalti
     this.shooter = this.players[(this.first + this.n) % 2]; this.keeper = this.players[(this.first + this.n + 1) % 2];
-    this.phase = 'aim'; this.kick = null; this.dive = null; this.z0 = 0; this.until = Date.now() + F.aimTime * 1000;
+    this.phase = 'aim'; this.kick = null; this.dive = null; this.z0 = 0; this.moved = 0; this.until = Date.now() + F.aimTime * 1000;
     this.info(); this.all(this.turnMsg()); const n = this.n;
     if (this.shooter.bot) this.after((2.2 + Math.random() * 1.6) / FAST, () => this.shoot(botShot(this.spot, this.cfg.diff)));
     else this.after(F.aimTime / FAST, () => { if (this.n === n && this.phase === 'aim') this.shoot({ z: 0, y: 1, pow: .2, eff: 0 }); });
@@ -60,7 +60,9 @@ class Duel {
     else if (m.t === 'start' && host && idle) this.start();
     else if (m.t === 'lobby' && host) this.toLobby();
     else if (m.t === 'shot' && p === this.shooter && this.phase === 'aim' && [m.z, m.y, m.pow, m.eff].every(num)) this.shoot(m);
-    else if (m.t === 'keep' && p === this.keeper && num(m.z) && !this.dive && (this.phase === 'aim' || (this.phase === 'fly' && Date.now() < this.hitAt + 400))) { this.z0 = clamp(m.z, -F.keeperMax, F.keeperMax); this.send(this.shooter, { t: 'keep', z: this.z0 }); }
+    else if (m.t === 'keep' && p === this.keeper && num(m.z) && !this.dive && (this.phase === 'aim' || this.phase === 'fly')) { // anda até a bola chegar, no ritmo normal
+      const now = Date.now(), far = (now - (this.moved || 0)) / 1000 * F.keeperRun * 1.3 + .35; this.moved = now;
+      this.z0 = clamp(clamp(m.z, this.z0 - far, this.z0 + far), -F.keeperMax, F.keeperMax); this.send(this.shooter, { t: 'keep', z: this.z0 }); }
     else if (m.t === 'dive' && p === this.keeper && this.phase === 'fly' && !this.dive && [m.at, m.z, m.y].every(num)) {
       const now = (Date.now() - this.hitAt) / 1000; // aceita o relógio do goleiro, descontando só o atraso da rede
       this.dive = { t: clamp(m.at, now - .45, now), z: clamp(m.z, -3.4, 3.4), y: clamp(m.y, .2, 2.6) }; this.all({ t: 'dive', z0: this.z0, d: this.dive }, p);
