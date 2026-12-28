@@ -81,7 +81,11 @@ class Room {
     if (this.players.length < 2) return this.send(this.players[0], { t: 'err', m: 'Precisa de pelo menos 2 jogadores, ou ligue os bots.' });
     for (const p of this.players) p.score = 0;
     this.order = this.humans().map(p => p.id).sort(() => Math.random() - .5);
-    this.maps = Object.keys(MAPS).sort(() => Math.random() - .5); this.round = 0; this.newRound();
+    this.round = 0; this.newRound();
+  }
+  nextMap() { // sorteia sem repetir até passar por todos
+    if (!this.bag?.length) this.bag = Object.keys(MAPS).map(m => [Math.random(), m]).sort((a, b) => a[0] - b[0]).map(a => a[1]);
+    return this.bag.pop();
   }
   newRound() {
     // pula caçadores que saíram
@@ -89,7 +93,7 @@ class Room {
     if (this.round >= this.order.length) return this.toLobby(true);
     const seek = this.order[this.round++];
     this.seed = randomInt(1e9);
-    this.map = buildMap(this.cfg.map === 'sorteio' ? this.maps[(this.round - 1) % this.maps.length] : this.cfg.map, this.seed);
+    this.map = buildMap(this.cfg.map === 'sorteio' ? this.nextMap() : this.cfg.map, this.seed);
     this.phase = 'hide'; this.until = Date.now() + RULES.hideTime * 1000 / FAST; this.ammo = RULES.ammo;
     const spots = [...this.map.def.hiders]; let k = 0;
     for (const p of this.players) {

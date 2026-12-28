@@ -52,7 +52,8 @@ Caçador: clique atira.
 
 ## Onde mexer
 
-- `public/shared/world.js`: mapas, objetos, tempos e quantidade de tinta
+- `public/shared/world.js`: tempos, quantidade de tinta e os 3 primeiros mapas
+- `public/shared/mapas-novos.js`: os outros 7 mapas e seus objetos
 - `public/models.js`: desenho dos objetos e bonecos
 - `public/game.js` e `public/style.css`: tela e controles
 - `server.js`: salas, pontos e robôs

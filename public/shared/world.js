@@ -1,6 +1,8 @@
 // Regras e mapas usados tanto pelo servidor quanto pelo navegador.
 // Medidas em metros. y = altura. Um mapa é uma lista de paredes + objetos.
 
+import { NEW_TYPES, NEW_OPTIONAL, NEW_MAPS } from './mapas-novos.js';
+
 export const RULES = {
   maxPlayers: 4, hideTime: 25, endTime: 9,
   walk: 3.6, run: 5.4, jump: 5.2, gravity: 14,
@@ -51,9 +53,10 @@ export const TYPES = {
   armario: T('Guarda-roupa', 1.4, 2.05, .58, 3),
   puff: T('Puff', .56, .42, .56, 1),
   bola: T('Bola', .3, .3, .3, 1),
+  ...NEW_TYPES,
 };
 // tipos pequenos que podem sumir de uma rodada para outra (evita decorar o mapa)
-const OPTIONAL = new Set(['caixa', 'lixeira', 'planta', 'extintor', 'mochila', 'cone', 'caixote', 'ferramentas', 'pneus', 'cilindro', 'tambor', 'puff', 'bola', 'cadeira', 'cadeiraGiro', 'monitor', 'abajur', 'cafeteira']);
+const OPTIONAL = new Set(['caixa', 'lixeira', 'planta', 'extintor', 'mochila', 'cone', 'caixote', 'ferramentas', 'pneus', 'cilindro', 'tambor', 'puff', 'bola', 'cadeira', 'cadeiraGiro', 'monitor', 'abajur', 'cafeteira', ...NEW_OPTIONAL]);
 
 const PERSON = { w: .5, h: 1.72, d: .5, hearts: 2 };
 export const shape = t => TYPES[t] || PERSON;
@@ -150,6 +153,7 @@ export const MAPS = {
       ['lavadora', 10.6, 7.2, O], ['lavadora', 10.6, 6.4, O], ['balcao', 10.6, 5, O], ['ferramentas', 10.6, 4.9, O, .92], ['caixa', 8.5, 7.6, 0], ['caixa', 8.5, 7.6, .3, .42], ['caixa', 9.2, 7.6, .1], ['cilindro', 10.8, .3, 0], ['lixeira', 8.4, 2.6, 0], ['bola', 8.4, 3.2, 0], ['ferramentas', 10.6, 3.4, H], ['estante', 10.7, 1.6, O], ['mochila', 8.4, 6.7, .3], ['lixeira', 9.6, .4, 0],
     ],
   },
+  ...NEW_MAPS,
 };
 
 /* ---------- construção ---------- */
@@ -158,13 +162,13 @@ export function rng(seed) { let a = seed >>> 0; return () => { a = a + 0x6D2B79F
 // caixa alinhada aos eixos que envolve um objeto girado
 export function aabb(type, x, y, z, r, pad = 0) {
   const s = shape(type), c = Math.abs(Math.cos(r)), n = Math.abs(Math.sin(r));
-  const hx = (s.w * c + s.d * n) / 2 + pad, hz = (s.w * n + s.d * c) / 2 + pad;
+  const hx = s.c ? s.c / 2 + pad : (s.w * c + s.d * n) / 2 + pad, hz = s.c ? hx : (s.w * n + s.d * c) / 2 + pad;
   return { x0: x - hx, x1: x + hx, y0: y, y1: y + s.h + pad, z0: z - hz, z1: z + hz };
 }
 export const overlaps = (a, b, e = 0) => a.x0 < b.x1 - e && a.x1 > b.x0 + e && a.y0 < b.y1 - e && a.y1 > b.y0 + e && a.z0 < b.z1 - e && a.z1 > b.z0 + e;
 
 export function buildMap(id, seed = 0, all = false) {
-  const m = MAPS[id], rand = rng(seed), t = .1, W = m.w / 2, D = m.d / 2, top = RULES.wall;
+  const m = MAPS[id], rand = rng(seed), t = .1, W = m.w / 2, D = m.d / 2, top = m.top || RULES.wall;
   const walls = [
     { x0: -W - .2, x1: W + .2, y0: 0, y1: top, z0: -D - .2, z1: -D }, { x0: -W - .2, x1: W + .2, y0: 0, y1: top, z0: D, z1: D + .2 },
     { x0: -W - .2, x1: -W, y0: 0, y1: top, z0: -D, z1: D }, { x0: W, x1: W + .2, y0: 0, y1: top, z0: -D, z1: D },
@@ -173,7 +177,7 @@ export function buildMap(id, seed = 0, all = false) {
     ? { x0: a, x1: b, y0, y1, z0: w.c - t, z1: w.c + t } : { x0: w.c - t, x1: w.c + t, y0, y1, z0: a, z1: b });
   for (const w of m.walls) {
     let p = w.a;
-    for (const d of w.doors) { put(w, p, d - .8, 0, top); put(w, d - .8, d + .8, 2.25, top); p = d + .8; }
+    for (const d of w.doors) { put(w, p, d - .8, 0, top); if (!m.outdoor) put(w, d - .8, d + .8, 2.25, top); p = d + .8; }
     put(w, p, w.b, 0, top);
   }
   const src = m.props.map(([type, x, z, r = 0, y = 0]) => ({ type, x, y, z, r }));
@@ -188,7 +192,7 @@ export function buildMap(id, seed = 0, all = false) {
 /* ---------- física e raios ---------- */
 export function body(type) { // corpo usado para andar (independe do giro)
   const s = shape(type);
-  return { r: Math.min(.42, Math.max(.13, Math.min(s.w, s.d) / 2)), h: Math.min(s.h, 1.9) };
+  return { r: Math.min(.42, Math.max(.13, (s.c || Math.min(s.w, s.d)) / 2)), h: Math.min(s.h, 1.9) };
 }
 const at = (p, b) => ({ x0: p.x - b.r, x1: p.x + b.r, y0: p.y + .001, y1: p.y + b.h, z0: p.z - b.r, z1: p.z + b.r });
 export const blocked = (p, b, solids) => { const a = at(p, b); return solids.some(s => overlaps(a, s, .0005)); };

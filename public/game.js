@@ -31,6 +31,11 @@ function floorTexture(kind) {
   let size = 4;
   if (kind === 'carpete') { for (let i = 0; i < 4; i++) for (let j = 0; j < 4; j++) fill((i + j) % 2 ? '#6f8f9a' : '#7899a3', i * 128, j * 128, 128, 128); for (let i = 0; i < 9000; i++) fill(R() < .5 ? '#ffffff14' : '#00000014', R() * 512, R() * 512, 2, 2); }
   else if (kind === 'madeira') { for (let i = 0; i < 8; i++) { let x = -R() * 200; while (x < 512) { const w = 170 + R() * 120; fill(['#c08a52', '#b98149', '#c9955d', '#b57d47'][R() * 4 | 0], x, i * 64, w, 64); fill('#7a4f2866', x, i * 64, 3, 64); x += w; } fill('#7a4f2888', 0, i * 64, 512, 3); } }
+  else if (kind === 'carpeteVinho') { fill('#8c3f56', 0, 0, 512, 512); for (let i = 0; i < 8; i++) for (let j = 0; j < 8; j++) { g.save(); g.translate(i * 64 + 32, j * 64 + 32); g.rotate(Math.PI / 4); fill((i + j) % 2 ? '#a5546c' : '#7a3349', -17, -17, 34, 34); fill('#d9a066', -4, -4, 8, 8); g.restore(); } }
+  else if (kind === 'marmore') { for (let i = 0; i < 4; i++) for (let j = 0; j < 4; j++) { fill((i + j) % 2 ? '#e9e1d3' : '#c7a98c', i * 128, j * 128, 128, 128); fill('#00000018', i * 128, j * 128, 128, 2); } }
+  else if (kind === 'borracha') { fill('#4b5160', 0, 0, 512, 512); for (let i = 0; i < 7000; i++) fill(['#6d7690', '#353a46', '#8c5a52'][R() * 3 | 0], R() * 512, R() * 512, 3, 3); }
+  else if (kind === 'grama') { size = 6; fill('#79b356', 0, 0, 512, 512); for (let i = 0; i < 9000; i++) fill(['#6aa449', '#89c265', '#5f9a43'][R() * 3 | 0], R() * 512, R() * 512, 2, 3 + R() * 7); }
+  else if (kind === 'trilha' || kind === 'areia') { const p = kind === 'areia' ? ['#ecd08d', '#e0c079', '#f5deA6'] : ['#d3b78c', '#c3a576', '#e2caa3']; fill(p[0], 0, 0, 512, 512); for (let i = 0; i < 7000; i++) fill(p[1 + R() * 2 | 0], R() * 512, R() * 512, 3, 3); }
   else if (kind === 'azulejo') { fill('#aebcbc', 0, 0, 512, 512); for (let i = 0; i < 8; i++) for (let j = 0; j < 8; j++) fill((i + j) % 2 ? '#f1f1ea' : '#dce6e3', i * 64 + 2, j * 64 + 2, 60, 60); }
   else { size = 8; fill('#a3a7a5', 0, 0, 512, 512); for (let i = 0; i < 6000; i++) fill(R() < .5 ? '#ffffff12' : '#00000010', R() * 512, R() * 512, 1 + R() * 5, 1 + R() * 3); g.strokeStyle = '#7d8280'; g.lineWidth = 2; g.strokeRect(0, 0, 512, 512); g.strokeRect(0, 0, 256, 512); }
   const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 4; t.userData = { size }; return t;
@@ -47,7 +52,7 @@ function loadWorld(id, seed, all) {
   const own = (geo, mat, shadow) => { const o = new THREE.Mesh(geo, mat); o.userData.own = true; o.receiveShadow = true; o.castShadow = !!shadow; G.add(o); return o; };
   const plane = (x0, z0, x1, z1, y, kind) => { const w = x1 - x0, d = z1 - z0, g = new THREE.PlaneGeometry(w, d), t = tex(kind), uv = g.attributes.uv; for (let i = 0; i < 4; i++) uv.setXY(i, uv.getX(i) * w / t.userData.size, uv.getY(i) * d / t.userData.size); const o = own(g, new THREE.MeshLambertMaterial({ map: t })); o.rotation.x = -Math.PI / 2; o.position.set((x0 + x1) / 2, y, (z0 + z1) / 2); };
   plane(-m.w / 2, -m.d / 2, m.w / 2, m.d / 2, 0, m.floor);
-  for (const [a, b, c, d, k] of ZONES[id]) plane(a, b, c, d, .004, k);
+  for (const [a, b, c, d, k] of m.zones || ZONES[id] || []) plane(a, b, c, d, .004, k);
   if (id === 'galpao') for (const [x, z, w, d] of [[-2.9, 0, .1, 18], [2.9, 0, .1, 18], [-8, .1, 10, .1]]) { const o = own(new THREE.PlaneGeometry(w, d), new THREE.MeshLambertMaterial({ color: '#ffcf33' })); o.rotation.x = -Math.PI / 2; o.position.set(x, .006, z); }
   const wm = new THREE.MeshLambertMaterial({ color: m.wall }), tm = new THREE.MeshLambertMaterial({ color: m.trim });
   world.walls.forEach((b, i) => {
@@ -55,7 +60,7 @@ function loadWorld(id, seed, all) {
     own(new THREE.BoxGeometry(w, h, d), wm, true).position.set(X, b.y0 + h / 2, Z);
     if (b.y0 === 0) own(new THREE.BoxGeometry(w + .03, .13, d + .03), tm).position.set(X, .065, Z);
     else own(new THREE.BoxGeometry(w + .02, .08, d + .04), tm).position.set(X, b.y0 + .02, Z);
-    if (i < 4) { // janelas nas paredes de fora
+    if (i < 4 && !m.outdoor) { // janelas nas paredes de fora
       const along = w > d, L = along ? w : d, n = Math.floor(L / 4.5), into = along ? (Z < 0 ? b.z1 : b.z0) : (X < 0 ? b.x1 : b.x0), sgn = (along ? Z : X) < 0 ? 1 : -1;
       for (let k = 0; k < n; k++) { const u = -L / 2 + (k + .5) * L / n; for (const [W, H, dep, mat] of [[1.9, 1.1, .02, tm], [1.72, .92, .03, new THREE.MeshBasicMaterial({ color: m.sky })], [.06, .92, .04, tm]]) own(along ? new THREE.BoxGeometry(W, H, dep) : new THREE.BoxGeometry(dep, H, W), mat).position.set(along ? u : into + sgn * dep / 2, 2.15, along ? into + sgn * dep / 2 : u); }
     }
@@ -63,8 +68,8 @@ function loadWorld(id, seed, all) {
   const by = {}; for (const p of world.props) (by[p.type] ??= []).push(p);
   const M = new THREE.Matrix4(), Q = new THREE.Quaternion(), UP = new THREE.Vector3(0, 1, 0), ONE = new THREE.Vector3(1, 1, 1);
   for (const t in by) { const im = new THREE.InstancedMesh(geometry(t), MAT, by[t].length); by[t].forEach((p, i) => im.setMatrixAt(i, M.compose(new THREE.Vector3(p.x, p.y, p.z), Q.setFromAxisAngle(UP, p.r), ONE))); im.castShadow = im.receiveShadow = true; im.computeBoundingSphere(); G.add(im); }
-  ceiling = own(new THREE.PlaneGeometry(m.w, m.d), new THREE.MeshBasicMaterial({ color: '#e9ebe6' })); ceiling.rotation.x = Math.PI / 2; ceiling.position.y = RULES.wall;
-  for (let x = -m.w / 2 + 2.5; x < m.w / 2; x += 4.2) for (let z = -m.d / 2 + 2.5; z < m.d / 2; z += 4.2) { const o = own(new THREE.PlaneGeometry(1.3, .5), new THREE.MeshBasicMaterial({ color: '#fffbe6' })); o.rotation.x = Math.PI / 2; o.position.set(x, RULES.wall - .01, z); }
+  if (!m.outdoor) { ceiling = own(new THREE.PlaneGeometry(m.w, m.d), new THREE.MeshBasicMaterial({ color: '#e9ebe6' })); ceiling.rotation.x = Math.PI / 2; ceiling.position.y = RULES.wall;
+  for (let x = -m.w / 2 + 2.5; x < m.w / 2; x += 4.2) for (let z = -m.d / 2 + 2.5; z < m.d / 2; z += 4.2) { const o = own(new THREE.PlaneGeometry(1.3, .5), new THREE.MeshBasicMaterial({ color: '#fffbe6' })); o.rotation.x = Math.PI / 2; o.position.set(x, RULES.wall - .01, z); } }
   for (const s of splats) scene.remove(s); splats.length = 0;
 }
 
@@ -212,6 +217,7 @@ function drawLobby() {
   $('cfg').disabled = !host; $('cfgMap').value = room.cfg.map; $('cfgTime').value = room.cfg.time; $('cfgBots').checked = room.cfg.bots;
   $('start').hidden = !host; $('start').disabled = n < 2 && !room.cfg.bots; $('wait').textContent = !host ? 'Aguardando o dono da sala começar.' : n < 2 && !room.cfg.bots ? 'Espere mais alguém entrar ou ligue os robôs.' : ''; $('quit').hidden = !host;
 }
+$('cfgMap').append(...Object.entries(MAPS).map(([id, m]) => { const o = el('option', m.nome); o.value = id; return o; }));
 const cfg = () => send({ t: 'cfg', map: $('cfgMap').value, time: +$('cfgTime').value, bots: $('cfgBots').checked });
 $('cfgMap').onchange = $('cfgTime').onchange = $('cfgBots').onchange = cfg;
 $('start').onclick = () => { audio(); send({ t: 'start' }); lock(); };

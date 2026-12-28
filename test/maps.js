@@ -14,6 +14,7 @@ for (const id in MAPS) {
   seen.add(k(...q[0])); if (blocked({ x: q[0][0], y: 0, z: q[0][1] }, b, m.solids)) err('início do caçador bloqueado');
   while (q.length) { const [x, z] = q.pop(); for (const [a, c] of [[g, 0], [-g, 0], [0, g], [0, -g]]) { const X = x + a, Z = z + c, K = k(X, Z); if (seen.has(K) || Math.abs(X) > W || Math.abs(Z) > D || blocked({ x: X, y: 0, z: Z }, b, m.solids)) continue; seen.add(K); q.push([X, Z]); } }
   for (const [x, z] of m.def.hiders) { if (blocked({ x, y: 0, z }, b, m.solids)) err('início bloqueado ' + x + ',' + z); if (![-1, 0, 1].some(i => [-1, 0, 1].some(j => seen.has(k(x + i * g, z + j * g))))) err('inalcançável ' + x + ',' + z); }
+  for (const w of m.def.walls) for (const d of w.doors) { const [x, z] = w.ax === 'x' ? [d, w.c] : [w.c, d]; if (![-1, 0, 1].some(i => [-1, 0, 1].some(j => seen.has(k(x + i * g, z + j * g))))) err('porta fechada ' + x + ',' + z); }
   console.log('  área alcançável', (seen.size * g * g).toFixed(0), 'm² de', m.def.w * m.def.d);
 }
 console.log(bad ? bad + ' problemas' : 'mapas ok'); process.exit(bad ? 1 : 0);
