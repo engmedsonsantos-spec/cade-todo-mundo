@@ -93,3 +93,4 @@ export class Bando {
   }
 }
 export { POMBAL };
+export const geoMancha = () => pecas(p => { for (const [x, z, r] of [[0, 0, .07], [.06, .03, .035], [-.05, .05, .04], [.02, -.07, .03], [-.075, -.03, .022]]) p.cil(r, r * 1.08, .008, '#fbfdf6', x, 0, z); p.cil(.022, .026, .011, '#8f9a7a', .012, .001, .01); });

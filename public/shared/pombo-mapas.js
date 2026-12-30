@@ -1,7 +1,7 @@
 // Pombo Infiltrado: regras e mapas. Cada mapa tem os sólidos (caixas), poleiros e a missão de pouso.
 import { buildMap } from './world.js';
 import { NOVOS } from './pombo-novos.js';
-export const P = { corpo: { r: .13, h: .42 }, anda: .95, corre: 2.7, voa: 3.4, bate: 3.7, balas: 3, saque: .35, tempo: 150, comuns: 40, migalhas: 6, alcance: .75 };
+export const P = { corpo: { r: .13, h: .42 }, anda: .95, corre: 2.7, voa: 3.4, bate: 3.7, balas: 3, saque: .35, tempo: 150, comuns: 40, sobram: 8, sai0: 35, sai1: 105, coco: 3, migalhas: 6, alcance: .75 };
 const cx = (x, z, w, d, y1, y0 = 0) => ({ x0: x - w / 2, x1: x + w / 2, y0, y1, z0: z - d / 2, z1: z + d / 2 });
 const cerca = (x0, x1, z0, z1, h = 9) => [cx((x0 + x1) / 2, z0 - .5, x1 - x0 + 2, 1, h), cx((x0 + x1) / 2, z1 + .5, x1 - x0 + 2, 1, h), cx(x0 - .5, (z0 + z1) / 2, 1, z1 - z0 + 2, h), cx(x1 + .5, (z0 + z1) / 2, 1, z1 - z0 + 2, h), cx((x0 + x1) / 2, (z0 + z1) / 2, x1 - x0 + 2, z1 - z0 + 2, h + 1, 7.5)];
 const pol = (y, ...l) => l.map(([x, z]) => ({ x, y, z }));
