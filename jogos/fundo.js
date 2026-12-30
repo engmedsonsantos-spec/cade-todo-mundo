@@ -1,6 +1,6 @@
 // Só no Fundo: tiro em equipe no corredor longo, até 5 contra 5.
 import { Sala, nums, num, clamp, pick, rnd, f2, FAST } from './salas.js';
-import { F, ARMAS, PRINCIPAIS, SOLIDOS, PONTOS, saida, rota, altura, acerta, dano, passoGranada, rayWorld } from '../public/shared/fundo.js';
+import { F, ARMAS, PRINCIPAIS, SOLIDOS, PONTOS, saida, rota, altura, acerta, dano, passoGranada, rayWorld, naMao, facada } from '../public/shared/fundo.js';
 import { move, blocked } from '../public/shared/world.js';
 export const TIMES = ['Laranja', 'Azul'], COR = ['#ff7a1f', '#2f7de1'];
 const NOMES = ['Zeca', 'Nina', 'Tião', 'Lia', 'Juca', 'Bia', 'Téo', 'Rui', 'Dora', 'Gil'].map(n => 'Robô ' + n), NIVEL = { facil: { e: .062, r: [.75, 1.3] }, normal: { e: .034, r: [.55, 1.05] }, dificil: { e: .018, r: [.3, .6] } };
@@ -20,7 +20,7 @@ export class Fundo extends Sala {
   start() { const hs = this.humans(); if (!this.cfg.bots && [0, 1].some(t => !hs.some(p => p.ws && p.time === t))) return this.send(this.players.find(p => p.id === this.host), { t: 'err', m: 'Os dois times precisam de gente. Troque alguém de time ou ligue os robôs.' }); this.placar = [0, 0]; this.acabou = false; for (const p of this.players) p.k = p.d = 0; super.start(); }
   preparar() { this.duracao = this.cfg.modo === 'volta' ? 420 : 100; this.gr = []; this.idg = 0; if (this.cfg.modo === 'volta') this.placar = [0, 0]; const n = [0, 0]; this.players.forEach(p => { p.k ??= 0; p.d ??= 0; p.kr = 0; this.nasce(p, n[p.time]++); }); return 6; }
   nasce(p, n) { const s = saida(p.time, n); Object.assign(p, { x: s.x, y: 0, z: s.z, r: s.r, pit: 0, vy: 0, ground: true, hp: F.vida, vivo: true, ag: 0, mov: 0, mao: 0, mira: 0, usa: p.arma, mun: [ARMAS[p.arma].pente, ARMAS.pistola.pente], rec: 0, tt: 0, gran: 1, hist: [], visto: Date.now(), cota: 3, lag: 150, nasceu: Date.now(), ia: { rota: [], t: 0, alvo: null, reag: 0, lado: 1, tl: 0, olha: 0, erra: 1 } }); }
-  naMao(p) { return p.mao ? 'pistola' : p.usa; }
+  naMao(p) { return naMao(p.mao, p.usa); }
   eu(p) { return { t: 'eu', hp: Math.ceil(p.hp), usa: p.usa, arma: p.arma, mun: p.mun, gran: p.gran, vivo: p.vivo }; }
   rodada(p) { return { modo: this.cfg.modo, alvo: this.cfg.alvo, placar: this.placar, pos: p.spec ? null : [p.x, p.y, p.z, p.r] }; }
   sincroniza(p) { if (!p.spec) this.send(p, this.eu(p)); }
@@ -40,10 +40,14 @@ export class Fundo extends Sala {
     for (const d of ds) { let t = Math.min(120, rayWorld(o, d, SOLIDOS)), al = null, pt; for (const q of this.vivos(1 - p.time)) { if (now - q.nasceu < 1500 && this.cfg.modo === 'volta') continue; let c = q; if (lag) { const h = q.hist.findLast(h => h[0] <= now - lag); if (h) c = { x: h[1], y: h[2], z: h[3], ag: h[4] }; } const k = acerta(o, d, c); if (k && k.t < t) { t = k.t; al = q; pt = k.parte; } } fim.push([f2(o.x + d.x * t), f2(o.y + d.y * t), f2(o.z + d.z * t), al ? 1 : 0]); if (al) { const s = total.get(al) || { d: 0, c: false }; s.d += dano(a, pt, t); s.c ||= pt === 'cab'; total.set(al, s); } }
     this.all({ t: 'tiro', id: p.id, a, e: fim }, p.bot ? null : p); for (const [q, s] of total) this.fere(q, s.d, p, a, s.c); if (p.mun[p.mao] <= 0) this.recarrega(p, now);
   }
-  recarrega(p, now) { const A = ARMAS[this.naMao(p)]; if (p.rec || p.mun[p.mao] >= A.pente) return; p.rec = now + A.recarga * 1000 / FAST; this.send(p, { t: 'rec', s: A.recarga }); }
-  fere(q, d, de, a, cab) {
+  corta(p, r, now, lag) {
+    p.tt = now; p.nasceu = 0; let m = null; for (const q of this.vivos(1 - p.time)) { if (now - q.nasceu < 1500 && this.cfg.modo === 'volta') continue; const h = q.hist.findLast(h => h[0] <= now - lag), c = h ? { x: h[1], y: h[2], z: h[3], r: q.r } : q, k = facada(p, r, c), l = Math.hypot(c.x - p.x, c.z - p.z); if (k && (!m || l < m.l)) m = { q, k, l }; }
+    this.all({ t: 'faca', id: p.id, h: m ? 1 : 0 }); if (m) this.fere(m.q, m.k === 2 ? ARMAS.faca.costas : ARMAS.faca.dano, p, 'faca', false, m.k === 2);
+  }
+  recarrega(p, now) { const A = ARMAS[this.naMao(p)]; if (A.corte || p.rec || p.mun[p.mao] >= A.pente) return; p.rec = now + A.recarga * 1000 / FAST; this.send(p, { t: 'rec', s: A.recarga }); }
+  fere(q, d, de, a, cab, costas) {
     if (!q.vivo || this.phase !== 'play') return; q.hp -= d; const morto = q.hp <= 0; if (de !== q && !de.bot) this.send(de, { t: 'acertou', m: morto ? 1 : 0, c: cab ? 1 : 0, d: Math.round(d) }); if (!q.bot) this.send(q, { t: 'dano', hp: Math.max(0, Math.ceil(q.hp)), x: f2(de.x), z: f2(de.z) }); if (q.bot && !q.ia.alvo && de !== q) { q.ia.olha = Math.atan2(de.x - q.x, de.z - q.z); q.ia.vira = Date.now() + 1500; } if (!morto) return;
-    q.hp = 0; q.vivo = false; q.d++; q.rec = 0; q.volta = Date.now() + F.troca * 1000 / FAST; if (de !== q) { de.k++; de.kr++; de.gain++; if (this.cfg.modo === 'volta') this.placar[de.time]++; } this.all({ t: 'morte', id: q.id, por: de.id, a, c: cab ? 1 : 0, p: this.placar }); this.info();
+    q.hp = 0; q.vivo = false; q.d++; q.rec = 0; q.volta = Date.now() + F.troca * 1000 / FAST; if (de !== q) { de.k++; de.kr++; de.gain++; if (this.cfg.modo === 'volta') this.placar[de.time]++; } this.all({ t: 'morte', id: q.id, por: de.id, a, c: cab ? 1 : 0, k: costas ? 1 : 0, p: this.placar }); this.info();
   }
   explode(g, now) { this.all({ t: 'bum', p: [f2(g.x), f2(g.y), f2(g.z)] }); for (const q of this.vivos()) { if (q.time === g.de.time && q !== g.de) continue; const c = { x: q.x, y: q.y + altura(q) * .6, z: q.z }, l = Math.hypot(c.x - g.x, c.y - g.y, c.z - g.z); if (l > F.raioG) continue; const d = { x: (c.x - g.x) / l, y: (c.y - g.y) / l, z: (c.z - g.z) / l }; if (l > .6 && rayWorld({ x: g.x, y: g.y + .1, z: g.z }, d, SOLIDOS) < l - .4) continue; this.fere(q, 115 * (1 - l / F.raioG) * (q === g.de ? .6 : 1), g.de, 'granada'); } }
   joga(p, d) { p.gran = 0; const v = 15; this.gr.push({ id: ++this.idg, de: p, x: p.x + d.x * .5, y: p.y + altura(p) - .15, z: p.z + d.z * .5, vx: d.x * v, vy: d.y * v + 2.6, vz: d.z * v, t: 1.7 }); if (!p.bot) this.send(p, this.eu(p)); }
@@ -57,8 +61,8 @@ export class Fundo extends Sala {
     if (m.t === 'classe' && PRINCIPAIS.includes(m.a)) { p.arma = m.a; if (p.vivo && this.phase === 'prep') { p.usa = m.a; p.mun = [ARMAS[m.a].pente, ARMAS.pistola.pente]; p.rec = 0; } return this.send(p, this.eu(p)); }
     if (!p.vivo || (this.phase !== 'play' && !(this.phase === 'end' && m.t === 'm'))) return;
     if (m.t === 'm' && nums(m.p, 6)) { const [x, y, z, r, pit, fl] = m.p, d = Math.hypot(x - p.x, z - p.z); p.cota = Math.min(4, p.cota + (now - p.visto) / 1000 * F.anda * 1.1 * 1.25); p.visto = now; const [x0, x1, z0, z1] = F.area; if (d > p.cota || x < x0 || x > x1 || z < z0 || z > z1 || y < -.1 || y > 5) return this.send(p, { t: 'fix', p: [p.x, p.y, p.z] }); p.cota -= d; Object.assign(p, { x, y, z, r, pit: clamp(pit, -1.55, 1.55), ag: fl & 1, mov: fl & 2 }); if (num(m.l)) p.lag = clamp(m.l, 0, 420); }
-    else if (m.t === 'tiro' && nums(m.o, 3) && Array.isArray(m.d)) { const A = ARMAS[this.naMao(p)]; if (p.rec || p.mun[p.mao] < 1 || now - p.tt < A.cad * .7 / FAST || m.d.length !== (A.bagos || 1) || !m.d.every(d => nums(d, 3))) return; const o = { x: m.o[0], y: m.o[1], z: m.o[2] }; if (Math.hypot(o.x - p.x, o.z - p.z) > 1.6 || Math.abs(o.y - p.y - 1.4) > 1.3) return; this.atira(p, o, m.d.map(d => { const l = Math.hypot(...d) || 1; return { x: d[0] / l, y: d[1] / l, z: d[2] / l }; }), now, p.lag); }
-    else if (m.t === 'rec') this.recarrega(p, now); else if (m.t === 'mao') { p.mao = m.i ? 1 : 0; p.rec = 0; p.tt = now - 1e4; } else if (m.t === 'gran' && p.gran && nums(m.d, 3)) { const l = Math.hypot(...m.d) || 1; this.joga(p, { x: m.d[0] / l, y: m.d[1] / l, z: m.d[2] / l }); }
+    else if (m.t === 'tiro' && nums(m.o, 3) && Array.isArray(m.d)) { const A = ARMAS[this.naMao(p)]; if (A.corte || p.rec || p.mun[p.mao] < 1 || now - p.tt < A.cad * .7 / FAST || m.d.length !== (A.bagos || 1) || !m.d.every(d => nums(d, 3))) return; const o = { x: m.o[0], y: m.o[1], z: m.o[2] }; if (Math.hypot(o.x - p.x, o.z - p.z) > 1.6 || Math.abs(o.y - p.y - 1.4) > 1.3) return; this.atira(p, o, m.d.map(d => { const l = Math.hypot(...d) || 1; return { x: d[0] / l, y: d[1] / l, z: d[2] / l }; }), now, p.lag); }
+    else if (m.t === 'faca' && p.mao === 2 && num(m.r) && now - p.tt >= ARMAS.faca.cad * .8 / FAST) this.corta(p, m.r, now, p.lag); else if (m.t === 'rec') this.recarrega(p, now); else if (m.t === 'mao') { p.mao = [0, 1, 2].includes(m.i) ? m.i : 0; p.rec = 0; p.tt = now - 1e4; } else if (m.t === 'gran' && p.gran && nums(m.d, 3)) { const l = Math.hypot(...m.d) || 1; this.joga(p, { x: m.d[0] / l, y: m.d[1] / l, z: m.d[2] / l }); }
   }
   /* ----- robôs ----- */
   ve(p, q) { const o = { x: p.x, y: p.y + altura(p) - .15, z: p.z }; for (const h of [altura(q) - .2, altura(q) * .55]) { const d = { x: q.x - o.x, y: q.y + h - o.y, z: q.z - o.z }, l = Math.hypot(d.x, d.y, d.z); d.x /= l; d.y /= l; d.z /= l; if (rayWorld(o, d, SOLIDOS) > l - .3) return h; } return 0; }

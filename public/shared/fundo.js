@@ -8,7 +8,11 @@ export const ARMAS = {
   rajada: { nome: 'Submetralhadora', dano: 22, cab: 2.6, perna: .85, cad: 72, pente: 32, recarga: 1.8, esp: .011, mov: .016, rec: .0065, v: 1.1, auto: 1, cai: .012 },
   escopeta: { nome: 'Escopeta', dano: 15, cab: 1.6, perna: .9, cad: 850, pente: 6, recarga: 2.4, esp: .05, mov: .02, rec: .045, v: 1.05, bagos: 9, cai: .035 },
   pistola: { nome: 'Pistola', dano: 27, cab: 3.8, perna: .8, cad: 165, pente: 13, recarga: 1.5, esp: .006, mov: .028, rec: .014, v: 1.1, cai: .009 },
+  faca: { nome: 'Faca', dano: 45, costas: 150, alcance: 2.1, cad: 480, esp: 0, mov: 0, rec: 0, v: 1.2, cai: 0, corte: 1 },
 };
+export const naMao = (mao, usa) => ['', 'pistola', 'faca'][mao] || usa;
+// a faca pega quem está perto, na frente e sem parede no meio; pelas costas elimina de uma vez
+export function facada(p, r, q) { const l = Math.hypot(q.x - p.x, q.z - p.z), a = Math.atan2(q.x - p.x, q.z - p.z), g = (u, v) => Math.abs(Math.atan2(Math.sin(u - v), Math.cos(u - v))); if (l > ARMAS.faca.alcance || Math.abs(q.y - p.y) > 1.3 || (l > .5 && g(a, r) > .75)) return 0; if (l > .1 && rayWorld({ x: p.x, y: p.y + 1.1, z: p.z }, { x: Math.sin(a), y: 0, z: Math.cos(a) }, SOLIDOS) < l - .2) return 0; return g(q.r, a) < 1 ? 2 : 1; }
 export const PRINCIPAIS = ['fuzil', 'luneta', 'rajada', 'escopeta'];
 const M = '#e3c08a', M2 = '#d6ae74', M3 = '#c99a62', b = (x, z, w, d, h, cor = M, y = 0, m = {}) => ({ f: 'b', x, z, w, d, h, cor, y, ...m }), c = (x, z, r, h, cor, y = 0, m = {}) => ({ f: 'c', x, z, r, w: r * 1.8, d: r * 1.8, h, cor, y, ...m }), o = (tipo, x, z, r = 0, k = 1) => ({ f: 'o', tipo, x, z, r, k, y: 0 }), cx = (x, z, t, y = 0) => ({ f: 'x', x, z, w: t, d: t, h: t, y }), muro = (x0, x1, z0, z1, h, cor, y = 0) => b((x0 + x1) / 2, (z0 + z1) / 2, x1 - x0, z1 - z0, h, cor, y, { muro: 1 });
 const LADO = [
