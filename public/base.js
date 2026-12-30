@@ -28,7 +28,7 @@ export function jogo(J) {
     <button id="create" class="go">Criar sala</button><form id="joinForm"><input id="code" maxlength="4" autocomplete="off" aria-label="Código da sala" placeholder="CÓDIGO"><button>Entrar com código</button></form>
     <p id="error" role="alert"></p><a class="back" href="/">Escolher outro jogo</a></section>
   <section id="lobby" class="side" hidden><p class="small">Código da sala</p><h2 id="roomCode"></h2><button id="copy">Copiar link do convite</button><input id="link" readonly hidden aria-label="Link do convite"><ul id="slots"></ul>
-    <fieldset id="cfg"></fieldset><button id="start" class="go">Começar partida</button><p id="wait" class="small"></p><details><summary>Como se joga</summary><div id="como"></div></details><button id="leave">Sair da sala</button></section>
+    <button id="troca" hidden>Trocar de time</button><fieldset id="cfg"></fieldset><button id="start" class="go">Começar partida</button><p id="wait" class="small"></p><details><summary>Como se joga</summary><div id="como"></div></details><button id="leave">Sair da sala</button></section>
   <div id="hud" hidden><div id="gameHud"></div><ul id="feed" aria-live="polite"></ul><div id="big"></div><ul id="keys"></ul></div><div id="hurt"></div><button id="opt" hidden>Opções</button>
   <section id="pause" class="card" hidden><h2 id="pauseTitle">Tudo pronto?</h2><p id="pauseText"></p><button id="resume" class="go">Clique para jogar</button><label for="vol">Volume</label><input id="vol" type="range" min="0" max="100"><label class="check"><input type="checkbox" id="light"> Gráficos leves (para PC mais fraco)</label><div class="row"><button id="quit" hidden>Encerrar partida</button><button id="leave2">Sair da sala</button></div></section>
   <section id="result" class="card" hidden><h2 id="resTitle"></h2><p id="resText"></p><ol id="resRows"></ol><p id="resNext" class="small"></p><button id="resOk" class="go" hidden>Voltar para a sala</button></section>
@@ -61,7 +61,7 @@ export function jogo(J) {
     else if (m.t === 'round') { $('result').hidden = true; delete $('result').dataset.final; J.limpar?.(); S.r = { ...m, end: performance.now() + m.left }; show2(); S.spec = !!S.eu()?.spec; $('big').classList.remove('on'); J.aoRodada(m); document.activeElement?.blur?.(); if (J.trava) { $('pauseTitle').textContent = S.spec ? 'Você entra na próxima' : 'Tudo pronto?'; $('pauseText').textContent = J.dica?.(m) || ''; $('pause').hidden = S.locked || S.arrasta; } }
     else if (m.t === 'phase' && S.r) { S.r.phase = m.phase; S.r.end = performance.now() + m.left; if (m.phase === 'play') sfx.vai(); J.aoFase?.(m); }
     else if (m.t === 'msg') S.feed(m.m);
-    else if (m.t === 'end' && S.r) { S.r.phase = 'end'; S.r.end = performance.now() + m.left; J.aoFim?.(m); setTimeout(() => S.r?.phase === 'end' && placar(m), J.esperaPlacar || 900); }
+    else if (m.t === 'end' && S.r) { S.r.phase = 'end'; S.r.end = performance.now() + m.left; J.aoFim?.(m); if (!J.semPlacar?.(m)) setTimeout(() => S.r?.phase === 'end' && placar(m), J.esperaPlacar || 900); }
     else if (m.t === 'lobby') { if (m.final) final(m.final); show('lobby'); sala(); }
     else if (S.r) J.msg?.(m);
   }
@@ -71,10 +71,11 @@ export function jogo(J) {
   function final(rows) { const r = $('result'); r.dataset.final = '1'; r.hidden = false; $('resTitle').textContent = rows[0].vence || `${rows[0].name} venceu!`; $('resText').textContent = 'Placar final da partida'; $('resRows').replaceChildren(...rows.map(p => linha(p, null, null, p.score))); $('resNext').textContent = ''; $('resOk').hidden = false; sfx.vitoria(); }
   function sala() {
     const R = S.room; if (!R) return; const host = R.host === S.id, hs = R.players.filter(p => !p.bot), n = hs.length; $('roomCode').textContent = R.code;
-    const sl = hs.map(p => { const l = el('li'), d = el('span', null, 'dot'); d.style.background = p.color; l.append(d, el('span', p.name), el('small', [p.id === R.host && 'dono da sala', p.id === S.id && 'você', !p.on && 'reconectando'].filter(Boolean).join(', '))); return l; }); for (let i = n; i < 4; i++) sl.push(el('li', 'Vaga livre', 'empty')); $('slots').replaceChildren(...sl);
+    const sl = hs.map(p => { const l = el('li'), d = el('span', null, 'dot'); d.style.background = p.color; l.append(d, el('span', p.name), el('small', [J.times && 'time ' + J.times[p.time], p.id === R.host && 'dono da sala', p.id === S.id && 'você', !p.on && 'reconectando'].filter(Boolean).join(', '))); return l; }); for (let i = n; i < (J.vagas ? Math.min(J.vagas, Math.max(4, n + 1)) : 4); i++) sl.push(el('li', 'Vaga livre', 'empty')); $('slots').replaceChildren(...sl);
     $('cfg').disabled = !host; for (const k in campos) campos[k][0].selectedIndex = campos[k][1].findIndex(o => o[0] === R.cfg[k]); $('cfgBots').checked = R.cfg.bots;
     $('start').hidden = !host; $('start').disabled = n < 2 && !R.cfg.bots; $('wait').textContent = !host ? 'Aguardando o dono da sala começar.' : n < 2 && !R.cfg.bots ? 'Espere mais alguém entrar ou ligue os robôs.' : ''; $('quit').hidden = !host;
   }
+  $('troca').hidden = !J.times; $('troca').onclick = () => S.send({ t: 'time' });
   $('start').onclick = () => { audio(); S.send({ t: 'start' }); if (J.trava) lock(); };
   $('copy').onclick = async () => { const u = `${location.origin}/${J.id}?sala=${code}`; try { await navigator.clipboard.writeText(u); $('copy').textContent = 'Link copiado!'; } catch { $('link').hidden = false; $('link').value = u; $('link').select(); $('copy').textContent = 'Copie o link abaixo'; } setTimeout(() => $('copy').textContent = 'Copiar link do convite', 2500); };
   const enter = c => { const name = $('name').value.trim(); if (!name) { $('error').textContent = 'Escreva seu nome primeiro.'; $('name').focus(); return; } store.set('nome', name); $('error').textContent = 'Conectando…'; audio(); connect({ name, room: c }); };

@@ -19,8 +19,8 @@
 .inicio header{padding:34px 40px 22px;display:flex;align-items:baseline;gap:22px;flex-wrap:wrap}.inicio h1{font-size:clamp(44px,6vw,76px)}.inicio header p{font-size:18px;max-width:52ch}
 .grade{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:18px;padding:0 40px 40px}
 .grade a{grid-column:span 4;color:var(--ink);text-decoration:none;background:var(--paper);border-radius:16px;overflow:hidden;display:flex;flex-direction:column;border:3px solid var(--ink)}
-.grade a:nth-child(-n+2){grid-column:span 6}.grade a:nth-child(n+6){grid-column:span 6}
-.grade .foto{aspect-ratio:16/9;background-size:cover;background-position:center;border-bottom:3px solid var(--ink)}.grade a:nth-child(-n+2) .foto,.grade a:nth-child(n+6) .foto{aspect-ratio:2.2}
+.grade a:nth-child(-n+2){grid-column:span 6}
+.grade .foto{aspect-ratio:16/9;background-size:cover;background-position:center;border-bottom:3px solid var(--ink)}.grade a:nth-child(-n+2) .foto{aspect-ratio:2.2}
 .grade .tx{padding:16px 20px 20px;display:grid;gap:6px;flex:1;align-content:start}.grade h2{font-size:28px}.grade p{font-size:16px}.grade small{font-size:14px;color:#a02d1a}
 .grade a:hover{background:#fff}.grade a:hover h2{color:var(--red)}
 @media(max-width:900px){.grade{padding:0 16px 24px;gap:14px}.grade a,.grade a:nth-child(n){grid-column:span 12}.inicio header{padding:24px 16px 16px}}

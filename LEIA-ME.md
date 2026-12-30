@@ -2,8 +2,9 @@
 
 Jogos rápidos para jogar com a galera pelo navegador. A página inicial (`/`) deixa escolher o jogo.
 
-- **Pombo Infiltrado** (`/pombo`): agentes escondidos em um bando de pombos.
-- **GP do Escritório** (`/gp`): corrida de 8 karts com itens, em 3 pistas.
+- **Só no Fundo** (`/fundo`): tiro em equipe, até 5 contra 5, em rodadas ou mata-mata.
+- **Pombo Infiltrado** (`/pombo`): agentes escondidos em um bando de pombos, em 11 mapas.
+- **GP do Escritório** (`/gp`): corrida de 8 karts com 12 poderes, em 11 pistas.
 - **Borrou Tudo** (`/tinta`): guerra de tinta nos 10 mapas.
 - **Quem é o Robô?** (`/robo`): tarefas secretas e gente disfarçada de robô.
 - **Gol de Placa** (`/carros`): futebol de carrinhos, 2 contra 2.
@@ -57,7 +58,7 @@ No plano gratuito o servidor dorme depois de 15 minutos sem uso, e o primeiro ac
 ## Controles
 
 WASD anda, Shift corre, Espaço pula, mouse olha, Esc solta o mouse.
-Escondido: E vira o objeto na mira, Q e R giram, T assobia.
+Escondido: E vira o objeto na mira, Q e R giram, F prende na parede ou solta, T assobia.
 Caçador: clique atira.
 
 ## Na Gaveta
@@ -70,6 +71,9 @@ No gol: A e D andam (também com a bola no ar), Espaço pula (com A ou D para o 
 - `jogos/`: servidor de cada jogo novo (`salas.js` é a base comum)
 - `public/j/`: telas dos jogos novos (`public/base.js` e `public/cena.js` são a base comum)
 - `public/shared/`: regras e mapas usados pelos dois lados: `gp.js` (pistas), `pombo-mapas.js`, `tinta.js`, `robo.js`, `carros.js`
+- `public/shared/fundo.js`: mapa, armas e pontos de caminho dos robôs do Só no Fundo (dificuldade em `jogos/fundo.js`, linha `NIVEL`)
+- `public/shared/pombo-novos.js`: 8 mapas do pombo, feitos de listas de peças
+- `public/j/gp-temas.js`: cenários das pistas novas
 - `public/shared/falta.js`: física, posições das faltas e nível do robô do Na Gaveta
 - `public/futebol.js`, `public/estadio.js` e `futebol.js`: tela, estádio e salas do Na Gaveta
 

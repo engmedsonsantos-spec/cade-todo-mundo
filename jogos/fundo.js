@@ -3,10 +3,10 @@ import { Sala, nums, num, clamp, pick, rnd, f2, FAST } from './salas.js';
 import { F, ARMAS, PRINCIPAIS, SOLIDOS, PONTOS, saida, rota, altura, acerta, dano, passoGranada, rayWorld } from '../public/shared/fundo.js';
 import { move, blocked } from '../public/shared/world.js';
 export const TIMES = ['Laranja', 'Azul'], COR = ['#ff7a1f', '#2f7de1'];
-const NOMES = ['Zeca', 'Nina', 'Tião', 'Lia', 'Juca', 'Bia', 'Téo', 'Rui', 'Dora', 'Gil'].map(n => 'Robô ' + n), NIVEL = { facil: { e: .05, r: [.75, 1.3] }, normal: { e: .027, r: [.42, .85] }, dificil: { e: .014, r: [.24, .5] } };
+const NOMES = ['Zeca', 'Nina', 'Tião', 'Lia', 'Juca', 'Bia', 'Téo', 'Rui', 'Dora', 'Gil'].map(n => 'Robô ' + n), NIVEL = { facil: { e: .062, r: [.75, 1.3] }, normal: { e: .034, r: [.55, 1.05] }, dificil: { e: .018, r: [.3, .6] } };
 const giro = a => Math.atan2(Math.sin(a), Math.cos(a)), dirDe = (r, p) => ({ x: Math.sin(r) * Math.cos(p), y: Math.sin(p), z: Math.cos(r) * Math.cos(p) });
 export class Fundo extends Sala {
-  static humanos = 10; static lugares = 10; static hz = 20; static fim = 6;
+  static humanos = 10; static lugares = 10; static hz = 20; static fim = 5;
   static cfg = { bots: true, modo: 'rodadas', porTime: 5, alvo: 6, nivel: 'normal' }; static opcoes = { modo: ['rodadas', 'volta'], porTime: [1, 2, 3, 4, 5], alvo: [4, 6, 8], nivel: ['facil', 'normal', 'dificil'] };
   total() { return this.acabou ? this.round : 99; }
   extra(p) { return { time: p.time, vivo: !!p.vivo, k: p.k || 0, d: p.d || 0 }; }
@@ -69,7 +69,7 @@ export class Fundo extends Sala {
       const q = I.alvo, l = Math.hypot(q.x - p.x, q.z - p.z), r = Math.atan2(q.x - p.x, q.z - p.z), e = giro(r - p.r); p.r = giro(p.r + clamp(e, -7 * dt, 7 * dt)); p.pit = Math.atan2(q.y + I.h - p.y - altura(p) + .15, l); I.erra = Math.max(.35, I.erra - dt * .5);
       if ((I.tl -= dt) < 0) { I.tl = rnd(.35, 1.1); I.lado = pick([-1, 1, 0]); p.ag = l > 18 && Math.random() < .25 ? 1 : 0; } if (a !== 'luneta' || now < I.reag) { vx = Math.cos(p.r) * I.lado; vz = -Math.sin(p.r) * I.lado; } if (a === 'escopeta' && l > 9) { vx += Math.sin(p.r) * 1.2; vz += Math.cos(p.r) * 1.2; }
       if (p.gran && l > 11 && l < 24 && Math.random() < dt * .14) this.joga(p, dirDe(p.r + rnd(-.06, .06), p.pit + l * .012));
-      if (now > I.reag && !p.rec && p.mun[p.mao] > 0 && Math.abs(e) < .2 && now - p.tt > (A.cad + (A.auto ? 0 : 130)) / FAST && now > (I.pausa || 0)) { const s = N.e * I.erra * (a === 'luneta' ? .55 : 1) * (1 + (p.mov ? .4 : 0)), o = { x: p.x, y: p.y + altura(p) - .15, z: p.z }, al = { x: q.x, y: q.y + I.h - (Math.random() < .3 ? 0 : .12), z: q.z }, r0 = Math.atan2(al.x - o.x, al.z - o.z) + (rnd(-1, 1) + rnd(-1, 1)) * s, p0 = Math.atan2(al.y - o.y, l) + (rnd(-1, 1) + rnd(-1, 1)) * s * .8; this.atira(p, o, Array.from({ length: A.bagos || 1 }, () => dirDe(r0 + (A.bagos ? rnd(-.05, .05) : 0), p0 + (A.bagos ? rnd(-.05, .05) : 0))), now); I.raj = (I.raj || 0) + 1; if (I.raj > 3 + Math.random() * 6) { I.raj = 0; I.pausa = now + rnd(250, 600) / FAST; } }
+      if (now > I.reag && !p.rec && p.mun[p.mao] > 0 && Math.abs(e) < .2 && now - p.tt > (A.cad + (A.auto ? 0 : 130)) / FAST && now > (I.pausa || 0)) { const s = N.e * I.erra * (a === 'luneta' ? .55 : 1) * (1 + (p.mov ? .4 : 0)), o = { x: p.x, y: p.y + altura(p) - .15, z: p.z }, al = { x: q.x, y: q.y + I.h - (Math.random() < { facil: .08, normal: .18, dificil: .35 }[this.cfg.nivel] ? 0 : I.h > 1 ? .5 : .12), z: q.z }, r0 = Math.atan2(al.x - o.x, al.z - o.z) + (rnd(-1, 1) + rnd(-1, 1)) * s, p0 = Math.atan2(al.y - o.y, l) + (rnd(-1, 1) + rnd(-1, 1)) * s * .8; this.atira(p, o, Array.from({ length: A.bagos || 1 }, () => dirDe(r0 + (A.bagos ? rnd(-.05, .05) : 0), p0 + (A.bagos ? rnd(-.05, .05) : 0))), now); I.raj = (I.raj || 0) + 1; if (I.raj > 3 + Math.random() * 6) { I.raj = 0; I.pausa = now + rnd(250, 600) / FAST; } }
     } else {
       p.ag = 0; p.pit *= .9; if (p.mun[p.mao] < A.pente * .45) this.recarrega(p, now); if (I.vira > now) p.r = giro(p.r + clamp(giro(I.olha - p.r), -6 * dt, 6 * dt));
       else if (I.t > 0) { I.t -= dt; const r = (p.time ? -1 : 1) * Math.PI / 2 + Math.sin(now / 900 + p.id) * .3; p.r = giro(p.r + clamp(giro(r - p.r), -4 * dt, 4 * dt)); }
