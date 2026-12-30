@@ -116,6 +116,6 @@ export function jogo(J) {
 /* ---------- posições recebidas da rede, suavizadas ---------- */
 export class Rastro { // cada linha: [id, x, y, z, giro, ...estado]
   constructor(atraso = .14) { this.m = new Map(); this.d = atraso; }
-  recebe(linhas, t, manter) { const v = new Set(); for (const l of linhas) { v.add(l[0]); let a = this.m.get(l[0]); if (!a) this.m.set(l[0], a = []); a.push([t, l]); if (a.length > 14) a.shift(); } if (!manter) for (const id of this.m.keys()) if (!v.has(id)) this.m.delete(id); }
+  recebe(linhas, t, manter) { const v = new Set(); for (const l of linhas) { v.add(l[0]); let a = this.m.get(l[0]); if (!a) this.m.set(l[0], a = []); const u = a[a.length - 1]; if (manter && u && t - u[0] > .1) a.push([t - .066, u[1]]); a.push([t, l]); if (a.length > 14) a.shift(); } if (!manter) for (const id of this.m.keys()) if (!v.has(id)) this.m.delete(id); }
   em(id, t) { const a = this.m.get(id); if (!a?.length) return null; t -= this.d; let i = a.length - 1; while (i > 0 && a[i][0] > t) i--; const [t0, p] = a[i], n = a[i + 1]; if (!n || t < t0) return p; const [t1, q] = n, k = clamp((t - t0) / (t1 - t0), 0, 1); if (Math.hypot(q[1] - p[1], q[3] - p[3]) > 4) return q; const r = q.slice(); for (let j = 1; j < 4; j++) r[j] = lerp(p[j], q[j], k); r[4] = p[4] + angDif(p[4], q[4]) * k; return r; }
 }

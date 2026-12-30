@@ -76,7 +76,7 @@ export class Bando {
     this.asa = new Lote(C, pecas(p => { p.bola(.09, A, 0, 0, -.02, .3, .72, 1.5); for (const z of [-.055, -.1]) for (const e of [-1, 1]) p.box(.012, .075, .018, esc, e * .024, -.005, z, .35); }), max * 2);
     this.aberta = new Lote(C, pecas(p => { p.bola(.1, A, .13, 0, 0, 1.5, .12, .8); p.bola(.08, esc, .27, 0, -.02, 1, .13, .8); }), max * 2);
     this.perna = new Lote(C, pecas(p => { p.cil(.007, .007, .1, '#e4705a', 0, 0, 0); p.box(.045, .008, .06, '#e4705a', 0, -.049, .012); }), max * 2);
-    this.arma = new Lote(C, pecas(p => { p.box(.024, .03, .13, '#2b313c', 0, .03, .05); p.box(.022, .06, .03, '#8e5429', 0, -.005, 0, .3); p.cil(.02, .02, .034, '#8d99a3', 0, .03, .03, Math.PI / 2); }), 8);
+    this.arma = new Lote(C, pecas(p => { p.box(.024, .03, .13, '#2b313c', 0, .03, .05); p.box(.022, .06, .03, '#8e5429', 0, -.005, 0, .3); p.cil(.02, .02, .034, '#8d99a3', 0, .03, .03, Math.PI / 2); }), 12);
     this.lotes = [this.corpo, this.cabeca, this.asa, this.aberta, this.perna, this.arma];
   }
   zera() { for (const l of this.lotes) l.zera(); } pronto() { for (const l of this.lotes) l.pronto(); }

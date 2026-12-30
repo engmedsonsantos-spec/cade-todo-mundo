@@ -1,8 +1,8 @@
 // Base das salas dos jogos novos: entrar, sair, voltar, robôs, rodadas e placar.
 import { randomBytes, randomInt } from 'node:crypto';
 export const FAST = Number(process.env.GAME_SPEED) || 1; // só para testes
-export const CORES = ['#ff5a3c', '#2f7de1', '#17a673', '#b04ad8', '#e0a800', '#e0608a', '#12a5b8', '#6b7785'];
-const ROBOS = ['Robô Zeca', 'Robô Nina', 'Robô Tião', 'Robô Lia', 'Robô Juca', 'Robô Bia', 'Robô Téo', 'Robô Rui'];
+export const CORES = ['#ff5a3c', '#2f7de1', '#17a673', '#b04ad8', '#e0a800', '#e0608a', '#12a5b8', '#6b7785', '#8a5a36', '#8cc63f', '#1f3f7a', '#c2185b'];
+const ROBOS = ['Robô Zeca', 'Robô Nina', 'Robô Tião', 'Robô Lia', 'Robô Juca', 'Robô Bia', 'Robô Téo', 'Robô Rui', 'Robô Dora', 'Robô Gil'];
 const LETRAS = 'ABCDEFGHJKLMNPQRSTUVWXYZ';
 export const num = v => typeof v === 'number' && Number.isFinite(v);
 export const nums = (a, n) => Array.isArray(a) && a.length === n && a.every(num);
@@ -22,7 +22,7 @@ export class Sala {
     this.timer = setInterval(() => { try { this.pulso(); } catch (e) { console.error(this.C.name, e); this.lobby(); } }, 1000 / this.C.hz);
   }
   // cada jogo define: total(), preparar(), rodada(p), jogar(), passo(dt, agora), msg(p, m), saiu(p), tempo()
-  total() { return 1; } preparar() {} rodada() { return {}; } jogar() {} passo() {} msg() {} saiu() {} tempo() { this.acabar('Fim da rodada', ''); } sincroniza() {}
+  lugares() { return this.C.lugares; } total() { return 1; } preparar() {} rodada() { return {}; } jogar() {} passo() {} msg() {} saiu() {} tempo() { this.acabar('Fim da rodada', ''); } sincroniza() {}
 
   pulso() {
     const now = Date.now(), dt = Math.min(.2, (now - this.last) / 1000); this.last = now;
@@ -48,7 +48,7 @@ export class Sala {
     this.players.push(p); return p;
   }
   robos() { // ajusta a quantidade de robôs no começo de cada rodada
-    this.players = this.players.filter(p => p.bot || p.ws); let n = this.players.length; const alvo = this.cfg.bots ? this.C.lugares : 0;
+    this.players = this.players.filter(p => p.bot || p.ws); let n = this.players.length; const alvo = this.cfg.bots ? this.lugares() : 0;
     while (n > Math.max(alvo, this.humans().length)) { const i = this.players.findLastIndex(p => p.bot); if (i < 0) break; this.players.splice(i, 1); n--; }
     while (n < alvo) { const u = new Set(this.players.map(p => p.name)); this.novo({ bot: true, name: ROBOS.find(x => !u.has(x)) }); n++; }
   }

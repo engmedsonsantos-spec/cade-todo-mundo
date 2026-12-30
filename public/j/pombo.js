@@ -8,10 +8,10 @@ await letras();
 const MOV = [['WASD', 'andar como pombo'], ['Espaço', 'bater asas e voar'], ['E', 'bicar'], ['Shift', 'correr (dá na vista)'], ['Botão direito', 'sacar a arma'], ['Clique', 'atirar']];
 let g = null, chao = null, mapaAtual = '', solidos = [], olha = 0; const eu = { x: 0, y: 0, z: 0, vy: 0, ground: true, r: 0, a: 0, bica: 0, asa: 0 };
 const S = jogo({
-  id: 'pombo', titulo: 'Pombo Infiltrado', trava: true, pitchMin: -1, pitchMax: .9,
+  id: 'pombo', titulo: 'Pombo Infiltrado', trava: true, vagas: 10, pitchMin: -1, pitchMax: .9,
   lead: 'Você é um agente secreto. E um pombo. Ande e bique como os outros até descobrir quem mais é agente.',
-  opcoes: { mapa: ['Mapa', [['todos', 'Um diferente por rodada'], ...Object.entries(POMBAL).map(([k, m]) => [k, m.nome])]] },
-  como: ['Todos os pombos são iguais. Alguns são jogadores, o resto é só pombo.', 'Você tem 3 balas. Acertar um agente dá 100 pontos e devolve uma bala. Acertar um pombo comum tira 10 pontos e todo mundo vê de onde veio o tiro.', 'Correr e ficar com a arma na mão enchem a barra de suspeita. Se ela lotar, aparece um alerta em cima de você.', 'Missão secreta: comer 6 migalhas (chegue perto do farelo e aperte E) e pousar no lugar marcado. Completar dá pontos e uma bala extra.', 'São 3 rodadas de 2 min 30 s.'],
+  opcoes: { agentes: ['Agentes por rodada, contando os robôs', [[4, '4 agentes'], [6, '6 agentes'], [8, '8 agentes'], [10, '10 agentes']]], mapa: ['Mapa', [['todos', 'Um diferente por rodada'], ...Object.entries(POMBAL).map(([k, m]) => [k, m.nome])]] },
+  como: ['Todos os pombos são iguais. Alguns são jogadores, o resto é só pombo.', 'Você tem 3 balas. Acertar um agente dá 100 pontos e devolve uma bala. Acertar um pombo comum tira 10 pontos e todo mundo vê de onde veio o tiro.', 'Correr e ficar com a arma na mão enchem a barra de suspeita. Se ela lotar, aparece um alerta em cima de você.', 'Missão secreta: comer 6 migalhas (chegue perto do farelo e aperte E) e pousar no lugar marcado. Completar dá pontos e uma bala extra.', 'São 3 rodadas de 2 min 30 s, para até 10 pessoas. Com mais agentes, o bando também cresce.'],
   hud: `<div class="box topo"><span>Agentes vivos <span class="tt y g" id="nA"></span></span><span class="tt y" id="clock"></span><span>Pombos comuns <span class="tt g" id="nC"></span></span></div>
     <div class="box" style="left:16px;top:16px"><div class="tt y" style="font-size:19px;margin-bottom:2px">Missão secreta</div><div class="linha" id="m1"><span>Comer 6 migalhas</span><b id="m1n"></b></div><div class="linha" id="m2"><span id="m2t"></span><b id="m2n"></b></div></div>
     <div class="box base" id="baixo"><div>Suspeita<div class="barra" style="width:170px"><i id="susp"></i></div></div><div>Balas<div class="balas" id="balas"></div></div></div><div id="cross"></div>`,
@@ -21,7 +21,7 @@ const S = jogo({
     if (m.pos) { [eu.x, eu.y, eu.z] = m.pos; eu.vy = 0; S.yaw = eu.r = Math.atan2(-eu.x, -eu.z); S.pitch = -.18; } S.txt('nA', m.agentes); S.txt('nC', m.comuns); S.txt('m2t', POMBAL[m.mapa].pouso.nome); hud({ balas: P.balas, comeu: 0, pousou: 0, susp: 0 }); S.teclas(m.eu ? MOV : [['Clique', 'trocar de pombo']]); $('baixo').hidden = !m.eu;
   },
   msg(m) {
-    if (m.t === 's') g.rastro.recebe(m.e, performance.now() / 1000);
+    if (m.t === 's') g.rastro.recebe(m.e, performance.now() / 1000, !!m.d);
     else if (m.t === 'eu') { if (g.vivo && !m.vivo) { g.vivo = false; S.machuca(); sfx.ruim(); S.big('Te pegaram!', 1.8, '#ff8a70'); S.teclas([['Clique', 'trocar de pombo']]); $('baixo').hidden = true; } hud(m); }
     else if (m.t === 'mig') migalhas(m.m);
     else if (m.t === 'fix') { [eu.x, eu.y, eu.z] = m.p; eu.vy = 0; }
@@ -38,8 +38,8 @@ const S = jogo({
   tecla(c) { if (c === 'KeyE' && g?.vivo && eu.ground && performance.now() - eu.bica > 620) { eu.bica = performance.now(); S.send({ t: 'bica' }); } },
   quadro, vitrine,
 });
-const C = cena(S, { fov: 50, perto: .02 }), bando = new Bando(C, 60), farelo = new Lote(C, new T.BoxGeometry(.035, .02, .03), 200, mat('#f0dca6'));
-const avisos = Array.from({ length: 4 }, () => { const c = document.createElement('canvas'); c.width = c.height = 64; const k = c.getContext('2d'); k.fillStyle = '#e8452a'; k.beginPath(); k.arc(32, 32, 30, 0, 7); k.fill(); k.fillStyle = '#fff'; k.font = '46px Titan'; k.textAlign = 'center'; k.fillText('!', 32, 48); const o = new T.Sprite(new T.SpriteMaterial({ map: new T.CanvasTexture(c), depthTest: false })); o.scale.set(.32, .32, 1); o.visible = false; C.s.add(o); return o; });
+const C = cena(S, { fov: 50, perto: .02 }), bando = new Bando(C, 80), farelo = new Lote(C, new T.BoxGeometry(.035, .02, .03), 200, mat('#f0dca6'));
+const avisos = Array.from({ length: 10 }, () => { const c = document.createElement('canvas'); c.width = c.height = 64; const k = c.getContext('2d'); k.fillStyle = '#e8452a'; k.beginPath(); k.arc(32, 32, 30, 0, 7); k.fill(); k.fillStyle = '#fff'; k.font = '46px Titan'; k.textAlign = 'center'; k.fillText('!', 32, 48); const o = new T.Sprite(new T.SpriteMaterial({ map: new T.CanvasTexture(c), depthTest: false })); o.scale.set(.32, .32, 1); o.visible = false; C.s.add(o); return o; });
 function carrega(id) { if (id === mapaAtual) return; mapaAtual = id; C.tira(chao); C.s.fog = null; chao = montar(C, id); solidos = POMBAL[id].solidos(); }
 function migalhas(l) { farelo.zera(); const m = new T.Object3D(); l.forEach(([x, z, n]) => { for (let i = 0; i < n * 2; i++) { const a = i * 2.4 + x, d = .06 + (i * 37 % 10) * .035; m.position.set(x + Math.cos(a) * d, .012, z + Math.sin(a) * d); m.rotation.y = i; m.updateMatrix(); farelo.poe(m.matrix); } }); farelo.pronto(); }
 function hud(m) { g.balas = m.balas; $('balas').replaceChildren(...Array.from({ length: Math.max(3, m.balas) }, (_, i) => el('i', null, i < m.balas ? '' : 'off'))); S.txt('m1n', `${m.comeu}/${P.migalhas}`); S.txt('m2n', `${m.pousou}/1`); $('m1').classList.toggle('ok', m.comeu >= P.migalhas); $('m2').classList.toggle('ok', m.pousou >= 1); $('susp').style.width = m.susp + '%'; $('susp').style.background = m.susp > 70 ? '#e8452a' : m.susp > 40 ? '#ffcf33' : '#35c46a'; }
@@ -70,7 +70,7 @@ function quadro(dt, now) {
   if (g.vivo) perto = camera(eu, g.arma ? 1.7 : 2.05, g.arma ? .42 : .36, .58); else { const id = ids[olha % (ids.length || 1)], p = id != null && onde(id); if (p) camera(p, 2.3, 0, .5); }
   const f = g.arma ? 44 : 52; if (Math.abs(C.cam.fov - f) > .3) { C.cam.fov += (f - C.cam.fov) * Math.min(1, dt * 10); C.cam.updateProjectionMatrix(); }
   let na = 0; for (const a of avisos) a.visible = false;
-  for (const id of ids) { const p = id === g.eu && g.vivo ? { ...eu, arma: g.arma } : onde(id); if (!p || (id === g.eu && g.vivo && perto < .35)) continue; bando.poe(id, p.x, p.y, p.z, p.r, p.a, p.arma, now); if ((g.alertas.get(id) || 0) > performance.now() && na < 4) { const a = avisos[na++]; a.visible = true; a.position.set(p.x, p.y + .85, p.z); } for (const [i, tg] of g.tags) if (i === id) tg.position.set(p.x, p.y + .75, p.z); }
+  for (const id of ids) { const p = id === g.eu && g.vivo ? { ...eu, arma: g.arma } : onde(id); if (!p || (id === g.eu && g.vivo && perto < .35)) continue; bando.poe(id, p.x, p.y, p.z, p.r, p.a, p.arma, now); if ((g.alertas.get(id) || 0) > performance.now() && na < 10) { const a = avisos[na++]; a.visible = true; a.position.set(p.x, p.y + .85, p.z); } for (const [i, tg] of g.tags) if (i === id) tg.position.set(p.x, p.y + .75, p.z); }
   bando.pronto(); $('cross').className = g.arma ? 'shoot' : ''; $('cross').hidden = !g.vivo; for (let i = g.flashes.length; i--;) { const q = g.flashes[i]; if ((q.t -= dt) <= 0) { C.tira(q.o); g.flashes.splice(i, 1); } } C.bits(dt); C.desenha();
 }
 const pose = Array.from({ length: 34 }, (_, i) => [Math.cos(i * 2.4) * (1.5 + i * .14), Math.sin(i * 2.4) * (1 + i * .11), i * 1.9, [2, 0, 1, 2, 0][i % 5]]);

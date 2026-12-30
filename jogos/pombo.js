@@ -5,25 +5,26 @@ import { blocked, rayWorld } from '../public/shared/world.js';
 const A = { parado: 0, anda: 1, bica: 2, voa: 3, corre: 4 }, dist = (a, b) => Math.hypot(a.x - b.x, a.z - b.z);
 
 export class Pombo extends Sala {
-  static cfg = { bots: true, mapa: 'todos' }; static opcoes = { mapa: ['todos', ...Object.keys(POMBAL)] };
-  total() { return 3; }
+  static humanos = 10; static cfg = { bots: true, mapa: 'todos', agentes: 4 }; static opcoes = { agentes: [4, 6, 8, 10], mapa: ['todos', ...Object.keys(POMBAL)] };
+  lugares() { return this.cfg.agentes; } total() { return 3; }
   preparar() {
     this.mapa = this.cfg.mapa === 'todos' ? this.sorteia('m', Object.keys(POMBAL)) : this.cfg.mapa; this.M = POMBAL[this.mapa]; this.S = this.M.solidos(); this.duracao = P.tempo;
-    this.aves = []; this.idAve = 1 + (Math.random() * 500 | 0); this.montes = []; for (let i = 0; i < 12; i++) this.monte();
+    this.aves = []; this.idAve = 1 + (Math.random() * 500 | 0); this.montes = []; for (let i = 0; i < 12 + Math.max(0, this.players.length - 4); i++) this.monte();
     const ini = this.M.inicio.map(x => x).sort(() => Math.random() - .5);
-    for (let i = 0; i < P.comuns; i++) { const e = this.ave(); if (i % 5 === 0) { const q = this.poleiro(e); if (q) Object.assign(e, q); } }
-    this.players.forEach((p, i) => { const e = this.ave(ini[i % ini.length]); e.p = p; Object.assign(p, { e, vivo: true, balas: P.balas, comeu: 0, pousou: 0, susp: 0, missao: false, arma: 0, bico: 0, tiroEm: 0, cota: 3, visto: Date.now(), ia: { t: rnd(9, 18) }, lag: 200 }); });
+    const comuns = P.comuns + Math.max(0, this.players.length - 4) * 2; for (let i = 0; i < comuns; i++) { const e = this.ave(); if (i % 5 === 0) { const q = this.poleiro(e); if (q) Object.assign(e, q); } }
+    this.players.forEach((p, i) => { const e = this.ave(ini[i] || this.nasceLonge()); e.p = p; Object.assign(p, { e, vivo: true, balas: P.balas, comeu: 0, pousou: 0, susp: 0, missao: false, arma: 0, bico: 0, tiroEm: 0, cota: 3, visto: Date.now(), ia: { t: rnd(9, 18) }, lag: 200 }); });
     this.aves.sort(() => Math.random() - .5); this.enviaMontes(); return 5;
   }
   livre(x, y, z) { return !blocked({ x, y, z }, P.corpo, this.S); }
   ponto(perto, r = 99) { const [a, b, c, d] = this.M.area; for (let i = 0; i < 60; i++) { const x = perto ? perto.x + rnd(-r, r) : rnd(a, b), z = perto ? perto.z + rnd(-r, r) : rnd(c, d); if (x > a && x < b && z > c && z < d && this.livre(x, 0, z)) return { x, y: 0, z }; } return { x: this.M.inicio[0][0], y: 0, z: this.M.inicio[0][1] }; }
   ave(ini) { const q = ini ? { x: ini[0], y: 0, z: ini[1] } : this.ponto(); const e = { id: this.idAve += 1 + (Math.random() * 3 | 0), ...q, r: rnd(6.28), a: 0, g: 0, viva: true, t: rnd(2), hist: [] }; this.aves.push(e); return e; }
+  nasceLonge() { let m = -1, r; for (let i = 0; i < 25; i++) { const q = this.ponto(), d = Math.min(9, ...this.aves.filter(e => e.p).map(e => dist(e, q))); if (d > m) { m = d; r = q; } } return [r.x, r.z]; }
   monte() { const q = this.ponto(); this.montes.push({ x: q.x, z: q.z, n: 5 + (Math.random() * 5 | 0) }); }
   enviaMontes() { this.all({ t: 'mig', m: this.montes.map(m => [f2(m.x), f2(m.z), m.n]) }); }
   poleiro(e) { const l = this.M.poleiros.filter(q => !this.aves.some(o => o !== e && o.viva && Math.hypot(o.x - q.x, o.y - q.y, o.z - q.z) < .4 || (o.voo && o !== e && Math.hypot(o.voo.x - q.x, o.voo.z - q.z) < .4))); return l.length ? { ...pick(l) } : null; }
 
   rodada(p) { return { mapa: this.mapa, eu: p.spec ? null : p.e.id, pos: p.spec ? null : [p.e.x, p.e.y, p.e.z], agentes: this.vivos().length, comuns: this.comuns() }; }
-  sincroniza(p) { this.send(p, { t: 'mig', m: this.montes.map(m => [f2(m.x), f2(m.z), m.n]) }); this.estado(p); }
+  sincroniza(p) { this.cheio = 0; this.send(p, { t: 'mig', m: this.montes.map(m => [f2(m.x), f2(m.z), m.n]) }); this.estado(p); }
   vivos() { return this.players.filter(p => p.vivo && !p.spec); } comuns() { return this.aves.filter(e => !e.p && e.viva).length; }
   extra(p) { return { vivo: !!p.vivo }; }
   estado(p) { if (!p.bot && !p.spec) this.send(p, { t: 'eu', balas: p.balas, comeu: p.comeu, pousou: p.pousou >= 1 ? 1 : 0, susp: Math.round(p.susp), missao: p.missao, vivo: p.vivo }); }
@@ -70,7 +71,8 @@ export class Pombo extends Sala {
       const q = this.M.pouso; if (p.pousou < 1 && e.a !== A.voa && Math.abs(e.y - q.y) < .12 && Math.abs(e.x - q.x) < q.rx && Math.abs(e.z - q.z) < q.rz) { p.pousou += dt / 1.5; if (p.pousou >= 1) { p.gain += 30; this.missao(p, `${q.nome}: feito! +30`); } }
       if (!p.bot && (p.conta = (p.conta || 0) + 1) % 4 === 0) this.estado(p);
     }
-    const t = [], M = { t: 's', e: t }; for (const e of this.aves) if (e.viva) { t.push([e.id, f2(e.x), f2(e.y), f2(e.z), f2(e.r), e.a, e.p?.arma ? 1 : 0]); e.hist.push([now, e.x, e.y, e.z]); if (e.hist.length > 12) e.hist.shift(); }
+    // manda só quem mudou; a cada 2 segundos vai a lista completa
+    const todos = (this.cheio = (this.cheio || 0) - 1) < 0, t = [], M = { t: 's', e: t }; if (todos) this.cheio = 30; else M.d = 1; for (const e of this.aves) if (e.viva) { const l = [e.id, f2(e.x), f2(e.y), f2(e.z), f2(e.r), e.a, e.p?.arma ? 1 : 0], k = l.join(); if (todos || k !== e.k) { t.push(l); e.k = k; } e.hist.push([now, e.x, e.y, e.z]); if (e.hist.length > 12) e.hist.shift(); }
     this.all(M);
   }
   missao(p, txt) { this.aviso(txt, p); if (!p.missao && p.pousou >= 1 && p.comeu >= P.migalhas) { p.missao = true; p.balas++; p.gain += 40; this.aviso('Missão completa! +40 e uma bala extra', p); } this.estado(p); }
