@@ -8,13 +8,17 @@ import { WebSocketServer } from 'ws';
 import { futebol } from './futebol.js';
 import { conecta } from './jogos/salas.js';
 import { Pombo } from './jogos/pombo.js';
+import { Robo } from './jogos/robo.js';
+import { Tinta } from './jogos/tinta.js';
+import { Carros } from './jogos/carros.js';
+import { Gp } from './jogos/gp.js';
 import { RULES, MAPS, TYPES, buildMap, shape, blocked, body, rayWorld, rayActor } from './public/shared/world.js';
 
 const ROOT = path.dirname(fileURLToPath(import.meta.url));
 const PORT = process.env.PORT || 3000;
 const FAST = Number(process.env.GAME_SPEED) || 1; // só para testes: acelera os tempos
 
-const JOGOS = { pombo: conecta(Pombo) };
+const JOGOS = { pombo: conecta(Pombo), robo: conecta(Robo), tinta: conecta(Tinta), carros: conecta(Carros), gp: conecta(Gp) };
 
 /* ---------- arquivos ---------- */
 const MIME = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.woff2': 'font/woff2', '.jpg': 'image/jpeg' };

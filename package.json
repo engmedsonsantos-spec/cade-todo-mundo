@@ -1,12 +1,12 @@
 {
-  "name": "cade-todo-mundo",
+  "name": "idle-games",
   "version": "1.0.0",
-  "description": "Esconde-esconde 3D online para até 4 jogadores",
+  "description": "Idle games: jogos rápidos online para jogar com a galera",
   "type": "module",
   "main": "server.js",
   "scripts": {
     "start": "node server.js",
-    "test": "node test/maps.js && node test/partida.js && node test/futebol.js"
+    "test": "node test/maps.js && node test/partida.js && node test/futebol.js && node test/jogos.js"
   },
   "engines": {
     "node": ">=18"

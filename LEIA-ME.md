@@ -1,7 +1,12 @@
-# Jogos: Cadê Todo Mundo? e Na Gaveta
+# Idle games
 
-A página inicial (`/`) deixa escolher o jogo.
+Jogos rápidos para jogar com a galera pelo navegador. A página inicial (`/`) deixa escolher o jogo.
 
+- **Pombo Infiltrado** (`/pombo`): agentes escondidos em um bando de pombos.
+- **GP do Escritório** (`/gp`): corrida de 8 karts com itens, em 3 pistas.
+- **Borrou Tudo** (`/tinta`): guerra de tinta nos 10 mapas.
+- **Quem é o Robô?** (`/robo`): tarefas secretas e gente disfarçada de robô.
+- **Gol de Placa** (`/carros`): futebol de carrinhos, 2 contra 2.
 - **Cadê Todo Mundo?** (`/esconde`): esconde-esconde 3D para até 4 jogadores.
 - **Na Gaveta** (`/futebol`): duelo de faltas 1x1, com 4 faltas e 1 pênalti para cada um. Empate vai para pênaltis alternados.
 
@@ -62,6 +67,9 @@ No gol: A e D andam (também com a bola no ar), Espaço pula (com A ou D para o 
 
 ## Onde mexer
 
+- `jogos/`: servidor de cada jogo novo (`salas.js` é a base comum)
+- `public/j/`: telas dos jogos novos (`public/base.js` e `public/cena.js` são a base comum)
+- `public/shared/`: regras e mapas usados pelos dois lados: `gp.js` (pistas), `pombo-mapas.js`, `tinta.js`, `robo.js`, `carros.js`
 - `public/shared/falta.js`: física, posições das faltas e nível do robô do Na Gaveta
 - `public/futebol.js`, `public/estadio.js` e `futebol.js`: tela, estádio e salas do Na Gaveta
 
