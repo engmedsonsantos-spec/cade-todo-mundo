@@ -19,7 +19,7 @@ const ROOT = path.dirname(fileURLToPath(import.meta.url));
 const PORT = process.env.PORT || 3000;
 const FAST = Number(process.env.GAME_SPEED) || 1; // só para testes: acelera os tempos
 
-const JOGOS = { pombo: conecta(Pombo), robo: conecta(Robo), tinta: conecta(Tinta), carros: conecta(Carros), gp: conecta(Gp), fundo: conecta(Fundo) };
+const JOGOS = { pombo: conecta(Pombo), robo: conecta(Robo), tinta: conecta(Tinta), carros: conecta(Carros), gp: conecta(Gp), cabeca: conecta(Fundo) };
 
 /* ---------- arquivos ---------- */
 const MIME = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.woff2': 'font/woff2', '.jpg': 'image/jpeg' };
@@ -28,6 +28,7 @@ const server = http.createServer(async (req, res) => {
   try {
     let p = decodeURIComponent(req.url.split('?')[0]);
     if (p === '/saude') return res.end('ok');
+    if (/^\/fundo\/?$/.test(p)) { res.writeHead(302, { location: '/cabeca' + (req.url.match(/\?.*/)?.[0] || '') }); return res.end(); } // endereço antigo
     const page = { '/': '/index.html', '/esconde': '/esconde.html', '/futebol': '/futebol.html' }[p.length > 1 ? p.replace(/\/$/, '') : p];
     if (page) p = page; else if (Object.hasOwn(JOGOS, p.replace(/\//g, ''))) p = '/jogo.html';
     const base = p.startsWith('/three/') ? THREE : PUBLIC;
