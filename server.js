@@ -114,7 +114,8 @@ class Room {
     this.info(); this.all(this.roundMsg());
     for (const h of this.hiders()) this.sendLook(h);
   }
-  hideBot(p) { // o bot vira um objeto perto de outro parecido
+  hideBot(p) { // o bot vira um objeto perto de outro parecido, ou se pendura em uma vaga da parede
+    if (this.map.vagas.length && Math.random() < .3) { const v = pick(this.map.vagas); if (!this.players.some(o => o !== p && o.bot && Math.hypot(o.x - v.x, o.z - v.z) < 1)) { Object.assign(p, { x: v.x, y: v.y, z: v.z, r: v.r, prop: v.type }); return; } }
     const c = this.map.props.filter(q => TYPES[q.type].hide && q.y === 0 && TYPES[q.type].w < 1);
     const far = (x, z) => Math.hypot(x - this.map.def.seeker[0], z - this.map.def.seeker[1]) > 3;
     for (let i = 0; i < 400; i++) {

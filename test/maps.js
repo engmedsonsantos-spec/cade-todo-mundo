@@ -8,6 +8,7 @@ for (const id in MAPS) {
     if (!TYPES[p.type]) err('tipo ' + p.type);
     for (const w of m.walls) if (overlaps(p.box, w, .03)) err(n(p) + ' na parede');
     for (const q of m.props) if (q.i > p.i && overlaps(p.box, q.box, .06)) err(n(p) + ' x ' + n(q));
+    if (TYPES[p.type].parede) continue;
     if (p.y > 0 && !m.props.some(q => Math.abs(q.box.y1 - p.y) < .03 && q.box.x0 < p.x && q.box.x1 > p.x && q.box.z0 < p.z && q.box.z1 > p.z)) err(n(p) + ' flutuando');
   }
   const b = body(null), g = .2, seen = new Set(), q = [m.def.seeker]; const k = (x, z) => Math.round(x / g) + ',' + Math.round(z / g);

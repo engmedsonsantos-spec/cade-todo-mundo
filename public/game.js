@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { RULES, MAPS, TYPES, buildMap, shape, body, move, unstick, rayBox, rayWorld, rayActor } from './shared/world.js';
+import { facePerto, naFace, giroFace, blocked, aabb, overlaps, RULES, MAPS, TYPES, buildMap, shape, body, move, unstick, rayBox, rayWorld, rayActor } from './shared/world.js';
 import { geometry, person, animate, MAT } from './models.js';
 
 const $ = id => document.getElementById(id);
@@ -126,13 +126,13 @@ function on(m) {
   else if (m.t === 's' && game) snapshot(m.p);
   else if (m.t === 'look' && game) {
     const a = actor(m.id); if (!a) return; const was = a.prop, h = a.hearts; a.prop = m.prop; a.hearts = m.hearts; a.max = m.max;
-    if (was !== m.prop || !a.mesh) { dress(a); if (m.id === myId) { sfx.swap(); unstick(me, body(m.prop), world.solids); me.r = m.prop ? nearestR(m.prop) : me.r; } if (was !== m.prop && a.now) burst(a.now.x, a.now.y + .5, a.now.z, '#ffffff', 8); }
+    if (was !== m.prop || !a.mesh) { dress(a); if (m.id === myId) { sfx.swap(); unstick(me, body(m.prop), world.solids); me.r = m.prop ? nearestR(m.prop) : me.r; solta(); if (TYPES[m.prop]?.parede) setTimeout(() => gruda(true), 0); } if (was !== m.prop && a.now) burst(a.now.x, a.now.y + .5, a.now.z, '#ffffff', 8); }
     else if (m.id === myId && m.hearts < h) { sfx.hurt(); $('hurt').style.opacity = .9; setTimeout(() => $('hurt').style.opacity = 0, 120); }
     hudStat();
   } else if (m.t === 'shot' && game) onShot(m);
   else if (m.t === 'found' && game) { const a = actors.get(m.id), p = pinfo(m.id); if (a?.now) burst(a.now.x, a.now.y + .6, a.now.z, p?.color || '#fff', 40); sfx.found(); feed(m.id === myId ? 'Te acharam!' : `${p?.name} foi encontrado!`); removeActor(m.id); game.ammo = m.ammo; if (m.id === myId) { game.dead = true; hudRole(); } hudStat(); }
   else if (m.t === 'taunt' && game) onTaunt(m);
-  else if (m.t === 'fix' && game) { [me.x, me.y, me.z] = m.p; me.vy = 0; }
+  else if (m.t === 'fix' && game) { me.face = null; [me.x, me.y, me.z] = m.p; me.vy = 0; }
   else if (m.t === 'msg') feed(m.m);
   else if (m.t === 'end' && game) showResult(m);
   else if (m.t === 'lobby') { endGame(); if (m.final) showFinal(m.final); }
@@ -169,7 +169,7 @@ function startRound(m) {
   $('result').hidden = true; delete $('result').dataset.final; clearActors(); loadWorld(m.map, m.seed, false); lobbyMap = '';
   game = { ...m, end: performance.now() + m.left, dead: false, tick: 0 };
   const pos = m.pos.find(p => p[0] === myId); if (pos) [, me.x, me.y, me.z, me.r] = pos; me.vy = 0; pitch = -.2; yaw = Math.atan2(-me.x, -me.z);
-  show('game'); $('pauseTitle').textContent = game.seeker === myId ? 'Você é o caçador' : playing() ? 'Hora de se esconder' : 'Você entra na próxima';
+  me.face = null; show('game'); $('pauseTitle').textContent = game.seeker === myId ? 'Você é o caçador' : playing() ? 'Hora de se esconder' : 'Você entra na próxima';
   $('pauseText').textContent = game.seeker === myId ? 'Espere a contagem, depois atire tinta em tudo que parecer fora do lugar.' : playing() ? `Mapa: ${MAPS[m.map].nome}. Mire em um objeto, aperte E e escolha um bom lugar.` : 'Enquanto isso, assista à rodada.';
   $('pause').hidden = locked; hudRole(); drawWho();
 }
@@ -182,7 +182,7 @@ function hudRole() {
   if (!game) return; const seek = iSeek(), hide = iHide();
   $('blind').hidden = !(seek && game.phase === 'hide'); $('cross').className = seek ? 'shoot' : '';
   $('phase').textContent = game.phase === 'hide' ? 'Escondendo' : game.phase === 'hunt' ? 'Caçada' : 'Fim'; $('roundNo').textContent = `Rodada ${game.round} de ${Math.max(game.rounds, game.round)}`;
-  const k = seek ? [['Clique', 'atirar tinta'], ['WASD', 'andar'], ['Shift', 'correr'], ['Espaço', 'pular']] : hide ? [['E', 'virar o objeto na mira'], ['Q', 'girar'], ['R', 'girar ao contrário'], ['T', 'assobiar (+10 pontos)'], ['Shift', 'correr'], ['Espaço', 'pular']] : [['Clique', 'trocar de câmera']];
+  const k = seek ? [['Clique', 'atirar tinta'], ['WASD', 'andar'], ['Shift', 'correr'], ['Espaço', 'pular']] : hide ? [['E', 'virar o objeto na mira'], ['F', 'prender na parede ou soltar'], ['Q', 'girar'], ['R', 'girar ao contrário'], ['T', 'assobiar (+10 pontos)'], ['Shift', 'correr'], ['Espaço', 'pular']] : [['Clique', 'trocar de câmera']];
   $('keys').replaceChildren(...k.map(([a, b]) => { const l = el('li', ' ' + b); l.prepend(el('kbd', a)); return l; })); hudStat();
 }
 function hudStat() {
@@ -245,7 +245,7 @@ function click() {
 }
 addEventListener('keydown', e => {
   if (!game || /INPUT|SELECT/.test(e.target.tagName)) return; if (['Space', 'ArrowUp', 'ArrowDown', 'Tab'].includes(e.code)) e.preventDefault(); if (e.repeat || !$('pause').hidden) return; keys.add(e.code);
-  if (e.code === 'KeyE' && iHide() && target) send({ t: 'prop', i: target.i }); if (e.code === 'KeyT' && iHide()) send({ t: 'taunt' });
+  if (e.code === 'KeyE' && iHide() && target) send({ t: 'prop', i: target.i }); if (e.code === 'KeyT' && iHide()) send({ t: 'taunt' }); if (e.code === 'KeyF' && iHide()) me.face ? solta(true) : gruda();
 });
 addEventListener('keyup', e => keys.delete(e.code)); addEventListener('blur', () => keys.clear());
 
@@ -267,18 +267,31 @@ function onTaunt(m) { whistle(m.x, m.y + .4, m.z); if (m.id === myId) feed('Voc�
 /* ---------- laço principal ---------- */
 let target = null, last = performance.now(), sentAt = 0, sent = '', slow = 0, frames = 0;
 const fwd = new THREE.Vector3(), look = new THREE.Vector3();
+/* ---------- preso na parede ---------- */
+function cabeFace(f, u, y, prop) { // o objeto cabe nesse ponto da parede?
+  const s = shape(prop), q = naFace(f, u, s.d / 2 + .006), b = aabb(prop, q.x, y, q.z, giroFace(f)); if (u - s.w / 2 < f.a || u + s.w / 2 > f.b || y < 0 || y + s.h > f.top - .02) return null; return world.solids.some(o => overlaps(b, o, .012)) || world.props.some(o => o.face && overlaps(b, o.box, .012)) ? null : q;
+}
+function gruda(auto) {
+  const prop = actors.get(myId)?.prop; if (!prop) return feed('Vire um objeto primeiro'); const f = facePerto(me.x, me.z, world.walls, auto ? 3.2 : 2); if (!f) return feed(auto ? 'Chegue perto de uma parede e aperte F' : 'Nenhuma parede por perto');
+  const s = shape(prop), u0 = f.ax === 'x' ? me.x : me.z, y0 = TYPES[prop].parede ? 1.75 - s.h / 2 : Math.max(me.y, .5); for (let k = 0; k < 60; k++) { const u = u0 + (k % 2 ? 1 : -1) * Math.ceil(k / 2) * .12; for (const y of [y0, y0 + .5, y0 + .9, y0 - .5]) { const q = cabeFace(f, u, y, prop); if (q) { me.face = f; me.u = u; me.x = q.x; me.z = q.z; me.y = y; me.vy = 0; me.r = giroFace(f); yaw = Math.atan2(-f.nx, -f.nz); pitch = -.1; sfx.swap(); feed('Preso na parede! F solta'); return; } } } feed('Não cabe nessa parede');
+}
+function solta(aviso) { if (!me.face) return; const f = me.face; me.face = null; me.x += f.nx * .35; me.z += f.nz * .35; me.vy = 0; unstick(me, body(actors.get(myId)?.prop), world.solids); if (aviso) feed('Soltou da parede'); }
+function naParede(dt, f, s, prop) { // A/D anda de lado, W/S sobe e desce
+  const F = me.face, dir = F.ax === 'x' ? -Math.cos(yaw) : Math.sin(yaw), v = 1.5, u = me.u + s * Math.sign(dir || 1) * v * dt, y = me.y + f * v * dt; if (s && cabeFace(F, u, me.y, prop)) me.u = u; if (f && cabeFace(F, me.u, y, prop)) me.y = y; const q = naFace(F, me.u, shape(prop).d / 2 + .006); me.x = q.x; me.z = q.z; me.r = giroFace(F); return !!(f || s);
+}
 function control(dt) {
   if (!active() || !$('pause').hidden) return false;
   const k = c => keys.has(c) ? 1 : 0, f = (k('KeyW') || k('ArrowUp')) - (k('KeyS') || k('ArrowDown')), s = (k('KeyD') || k('ArrowRight')) - (k('KeyA') || k('ArrowLeft'));
   const l = Math.hypot(f, s) || 1, v = (k('ShiftLeft') || k('ShiftRight')) ? RULES.run : RULES.walk, a = actors.get(myId), prop = a?.prop;
   const vx = (Math.sin(yaw) * f - Math.cos(yaw) * s) / l * v, vz = (Math.cos(yaw) * f + Math.sin(yaw) * s) / l * v;
+  if (me.face) { if (k('Space')) solta(true); else return naParede(dt, f, s, prop); }
   if (k('Space') && me.ground) { me.vy = RULES.jump; me.ground = false; }
   move(me, vx, vz, dt, body(prop), world.solids);
   if (iSeek()) me.r = yaw; else if (prop) me.r += (k('KeyQ') - k('KeyR')) * dt * 2.2; else if (f || s) me.r = Math.atan2(vx, vz);
   return !!(f || s);
 }
 function placeCamera(p, prop, dist, side) {
-  const h = prop ? Math.min(shape(prop).h * .7 + .3, 1.7) : 1.5; look.set(p.x, p.y + h, p.z); fwd.set(Math.sin(yaw) * Math.cos(pitch), Math.sin(pitch), Math.cos(yaw) * Math.cos(pitch));
+  const h = p.face ? shape(prop).h / 2 : prop ? Math.min(shape(prop).h * .7 + .3, 1.7) : 1.5; look.set(p.x, p.y + h, p.z); fwd.set(Math.sin(yaw) * Math.cos(pitch), Math.sin(pitch), Math.cos(yaw) * Math.cos(pitch));
   const d = new THREE.Vector3(-fwd.x * dist - Math.cos(yaw) * side, -fwd.y * dist + .1, -fwd.z * dist + Math.sin(yaw) * side), len = d.length(); d.divideScalar(len);
   const inside = b => look.x > b.x0 - .05 && look.x < b.x1 + .05 && look.y > b.y0 && look.y < b.y1 + .05 && look.z > b.z0 - .05 && look.z < b.z1 + .05;
   let t = len + .2; for (const b of world.solids) if (!inside(b)) t = Math.min(t, rayBox(look, d, b)); t = Math.max(.05, t - .2);
@@ -324,3 +337,4 @@ const inv = (new URLSearchParams(location.search).get('sala') || '').toUpperCase
 if (inv.length === 4) { $('inviteCode').textContent = inv; $('invite').hidden = false; $('create').classList.remove('go'); }
 if (inv && session.get('sala') === inv && session.get('token')) { code = inv; connect({ room: inv, token: session.get('token'), name: $('name').value }); } // recarregou a página
 quality(); requestAnimationFrame(frame);
+if (location.hash === '#teste') window.__jogo = { me, send, gruda, solta, olha: (y, p) => { yaw = y; pitch = p; }, mundo: () => world, game: () => game, id: () => myId, atores: actors, alvo: () => target };

@@ -11,6 +11,7 @@ export const RULES = {
 
 // nome, largura (x), altura (y), profundidade (z), corações, pode virar?
 const T = (nome, w, h, d, hearts, hide = true) => ({ nome, w, h, d, hearts, hide });
+const P = (nome, w, h, d, hearts) => ({ nome, w, h, d, hearts, hide: true, parede: true });
 export const TYPES = {
   mesa: T('Mesa de escritório', 1.5, .75, .75, 3),
   cadeiraGiro: T('Cadeira giratória', .6, 1.02, .6, 2),
@@ -54,6 +55,9 @@ export const TYPES = {
   puff: T('Puff', .56, .42, .56, 1),
   bola: T('Bola', .3, .3, .3, 1),
   ...NEW_TYPES,
+  // objetos que ficam presos na parede
+  quadro: P('Quadro', 1.05, .74, .06, 2), relogio: P('Relógio de parede', .46, .46, .08, 1), avisos: P('Mural de avisos', 1.3, .85, .06, 2), placaSaida: P('Placa de saída', .72, .28, .06, 1), arCond: P('Ar-condicionado', .95, .32, .24, 2), tvParede: P('TV de parede', 1.2, .7, .08, 2),
+  espelho: P('Espelho', .6, .92, .05, 1), prateleirinha: P('Prateleira com vasos', .84, .4, .22, 2), telefone: P('Telefone de parede', .24, .36, .13, 1), quadroLuz: P('Quadro de luz', .5, .7, .14, 1), casinha: P('Casinha de passarinho', .34, .46, .3, 1), vasoParede: P('Vaso de parede', .5, .6, .26, 1),
 };
 // tipos pequenos que podem sumir de uma rodada para outra (evita decorar o mapa)
 const OPTIONAL = new Set(['caixa', 'lixeira', 'planta', 'extintor', 'mochila', 'cone', 'caixote', 'ferramentas', 'pneus', 'cilindro', 'tambor', 'puff', 'bola', 'cadeira', 'cadeiraGiro', 'monitor', 'abajur', 'cafeteira', ...NEW_OPTIONAL]);
@@ -184,9 +188,27 @@ export function buildMap(id, seed = 0, all = false) {
   const holds = p => src.some(q => q !== p && q.y > p.y && Math.hypot(q.x - p.x, q.z - p.z) < .35);
   const props = src.filter(p => { const cut = rand() < .22; return all || !(cut && OPTIONAL.has(p.type) && !holds(p)); });
   props.forEach((p, i) => { p.i = i; p.box = aabb(p.type, p.x, p.y, p.z, p.r); });
+  const { itens, vagas } = decora(id, m, walls, props, rng(seed + 77), all); for (const p of itens) { p.i = props.length; props.push(p); }
   const floor = { x0: -W - 1, x1: W + 1, y0: -1, y1: 0, z0: -D - 1, z1: D + 1 };
   const ceil = { x0: -W - 1, x1: W + 1, y0: top, y1: top + 1, z0: -D - 1, z1: D + 1 };
-  return { id, def: m, walls, props, solids: [...walls, ...props.map(p => p.box), floor, ceil] };
+  return { id, def: m, walls, props, vagas, solids: [...walls, ...props.filter(p => !TYPES[p.type].parede).map(p => p.box), floor, ceil] };
+}
+
+/* ---------- paredes ---------- */
+const NA_PAREDE = { padrao: ['quadro', 'relogio', 'avisos', 'placaSaida', 'arCond', 'tvParede', 'prateleirinha', 'telefone', 'espelho'], galpao: ['avisos', 'relogio', 'placaSaida', 'quadroLuz', 'telefone', 'quadroLuz', 'arCond'], casa: ['quadro', 'relogio', 'espelho', 'prateleirinha', 'arCond', 'quadro', 'tvParede'], parque: ['casinha', 'vasoParede', 'casinha', 'placaSaida'], escola: ['quadro', 'relogio', 'avisos', 'placaSaida', 'prateleirinha', 'arCond'], hotel: ['quadro', 'espelho', 'relogio', 'prateleirinha', 'telefone', 'placaSaida', 'quadro'] };
+export function faces(walls) { // lados das paredes inteiras: n = para onde o lado olha, c = posição do plano, a..b = extensão
+  const l = []; for (const w of walls) { if (w.y0 > 0) continue; const dx = w.x1 - w.x0, dz = w.z1 - w.z0; if (dx >= dz) l.push({ ax: 'x', nx: 0, nz: 1, c: w.z1, a: w.x0, b: w.x1, top: w.y1 }, { ax: 'x', nx: 0, nz: -1, c: w.z0, a: w.x0, b: w.x1, top: w.y1 }); else l.push({ ax: 'z', nx: 1, nz: 0, c: w.x1, a: w.z0, b: w.z1, top: w.y1 }, { ax: 'z', nx: -1, nz: 0, c: w.x0, a: w.z0, b: w.z1, top: w.y1 }); } return l;
+}
+export const naFace = (f, u, d) => f.ax === 'x' ? { x: u, z: f.c + f.nz * d } : { x: f.c + f.nx * d, z: u };
+export const giroFace = f => Math.atan2(f.nx, f.nz);
+export function facePerto(x, z, walls, max = 2) { let m = max, r = null; for (const f of faces(walls)) { const u = f.ax === 'x' ? x : z, d = f.ax === 'x' ? (z - f.c) * f.nz : (x - f.c) * f.nx; if (d > -.05 && d < m && u > f.a && u < f.b) { m = d; r = f; } } return r; }
+function decora(id, m, walls, props, rand, all) { // espalha objetos nas paredes, sem tapar janela nem ficar atrás de móvel alto
+  const itens = [], vagas = [], W = m.w / 2, D = m.d / 2, tipos = NA_PAREDE[id] || NA_PAREDE.padrao; let k = rand() * tipos.length | 0;
+  for (const f of faces(walls)) {
+    const fora = f.ax === 'x' ? Math.abs(Math.abs(f.c) - D) < .01 : Math.abs(Math.abs(f.c) - W) < .01; if (Math.abs(f.c) > (f.ax === 'x' ? D : W) + .01) continue; const a = Math.max(f.a, f.ax === 'x' ? -W : -D), b = Math.min(f.b, f.ax === 'x' ? W : D), us = [];
+    if (fora && !m.outdoor) { const L = f.b - f.a, n = Math.floor(L / 4.5); for (let i = 1; i < n; i++) us.push((f.a + f.b) / 2 - L / 2 + i * L / n); } else for (let u = a + 1.1; u < b - 1; u += 2.3) us.push(u + (rand() - .5) * .5);
+    for (const u of us) { const type = tipos[k++ % tipos.length], t = TYPES[type], y = type === 'placaSaida' || type === 'arCond' ? 2.15 : 1.75 - t.h / 2, q = naFace(f, u, t.d / 2 + .005), o = { type, x: q.x, y, z: q.z, r: giroFace(f), face: f }; o.box = aabb(type, o.x, o.y, o.z, o.r); if (u - t.w / 2 < a || u + t.w / 2 > b || y + t.h > f.top - .05 || props.some(p => overlaps(p.box, o.box, -.04)) || walls.some(w => overlaps(w, o.box, .01)) || itens.some(p => overlaps(p.box, o.box, -.1))) continue; (rand() < (all ? .8 : .55) ? itens : vagas).push(o); }
+  } return { itens, vagas };
 }
 
 /* ---------- física e raios ---------- */
