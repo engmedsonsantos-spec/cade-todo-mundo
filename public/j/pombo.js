@@ -74,6 +74,6 @@ function quadro(dt, now) {
   bando.pronto(); $('cross').className = g.arma ? 'shoot' : ''; $('cross').hidden = !g.vivo; for (let i = g.flashes.length; i--;) { const q = g.flashes[i]; if ((q.t -= dt) <= 0) { C.tira(q.o); g.flashes.splice(i, 1); } } C.bits(dt); C.desenha();
 }
 const pose = Array.from({ length: 34 }, (_, i) => [Math.cos(i * 2.4) * (1.5 + i * .14), Math.sin(i * 2.4) * (1 + i * .11), i * 1.9, [2, 0, 1, 2, 0][i % 5]]);
-function vitrine(now, dt) { const r = S.room?.cfg.mapa, id = r && r !== 'todos' ? r : 'telhado'; carrega(id); bando.zera(); pose.forEach(([x, z, r, a], i) => { if (!blocked({ x, y: 0, z }, P.corpo, solidos)) bando.poe(i, x, 0, z, r, a === 1 ? 0 : a, 0, now); }); bando.pronto(); C.vitrine(id === 'estacao' ? 8 : 9, id === 'estacao' ? 2.8 : 5.4, now, .4); }
+function vitrine(now, dt) { const r = S.room?.cfg.mapa, id = r && r !== 'todos' ? r : 'telhado'; carrega(id); bando.zera(); pose.forEach(([x, z, r, a], i) => { if (!blocked({ x, y: 0, z }, P.corpo, solidos)) bando.poe(i, x, 0, z, r, a === 1 ? 0 : a, 0, now); }); bando.pronto(); if (id === 'estacao') C.vitrine(8, 2.8, now, .4); else if (POMBAL[id].novo) C.vitrine(id === 'viaduto' ? 9 : 11, id === 'viaduto' ? 3.4 : 5.6, Math.sin(now * .1) * 8 - 8, .6); else C.vitrine(9, 5.4, now, .4); }
 S.liga();
 if (location.hash === '#teste') window.__jogo = { S, eu, g: () => g, onde, C };
