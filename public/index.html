@@ -1,12 +1,20 @@
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Escolha o jogo</title>
-<link rel="stylesheet" href="/style.css"><link rel="stylesheet" href="/futebol.css">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Idle games</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='7' fill='%23ffcf33'/><path d='M6 13a6 6 0 0 1 6-5h8a6 6 0 0 1 6 5l2 8a4 4 0 0 1-7 3l-2-3h-6l-2 3a4 4 0 0 1-7-3z' fill='%231d2433'/><circle cx='21' cy='14' r='1.8' fill='%23e8452a'/><path d='M10 12h2v2h2v2h-2v2h-2v-2H8v-2h2z' fill='white'/></svg>">
+<link rel="stylesheet" href="/style.css"><link rel="stylesheet" href="/jogos.css">
 <script>/* convites antigos do esconde-esconde */ if (location.search.includes('sala=')) location.replace('/esconde' + location.search);</script>
 </head>
-<body class="home">
-<h1>Escolha o jogo</h1>
-<a class="e" href="/esconde" style="background-image:url(/capa-esconde.jpg)"><div><h2>Cadê Todo Mundo?</h2><p>Esconde-esconde em 10 mapas. Vire um objeto do cenário e tente enganar o caçador. Até 4 jogadores.</p><span class="btn">Jogar</span></div></a>
-<a class="f" href="/futebol" style="background-image:url(/capa-futebol.jpg)"><div><h2>Na Gaveta</h2><p>Duelo de faltas, um contra um. São 4 faltas e 1 pênalti para cada um. Sozinho, você enfrenta o robô.</p><span class="btn">Jogar</span></div></a>
+<body class="inicio">
+<header><h1>Idle games</h1><p>Jogos rápidos para jogar com a galera pelo navegador. Crie uma sala, mande o link e pronto: ninguém precisa de conta.</p></header>
+<main class="grade" id="grade"></main>
+<script>
+const JOGOS = [
+  ['pombo', 'Pombo Infiltrado', 'Você é um agente secreto disfarçado de pombo. Misture-se ao bando e descubra quem mais é agente.', 'Até 4 jogadores, com robôs'],
+  ['esconde', 'Cadê Todo Mundo?', 'Esconde-esconde em 10 mapas. Vire um objeto do cenário e tente enganar o caçador.', 'Até 4 jogadores, com robôs'],
+  ['futebol', 'Na Gaveta', 'Duelo de faltas, um contra um. São 4 faltas e 1 pênalti para cada um.', '2 jogadores ou contra o robô'],
+];
+document.getElementById('grade').innerHTML = JOGOS.map(([id, nome, txt, quem]) => `<a href="/${id}"><div class="foto" style="background-image:url(/capa-${id}.jpg)"></div><div class="tx"><h2>${nome}</h2><p>${txt}</p><small>${quem}</small></div></a>`).join('');
+</script>
 </body></html>

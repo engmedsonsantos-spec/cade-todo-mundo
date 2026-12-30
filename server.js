@@ -1,4 +1,4 @@
-// Servidor dos jogos: páginas, partidas do Cadê Todo Mundo? e ligação com o Na Gaveta (futebol.js).
+// Idle games: servidor das páginas, partidas do Cadê Todo Mundo? e ligação com os outros jogos.
 import http from 'node:http';
 import { readFile } from 'node:fs/promises';
 import { randomBytes, randomInt } from 'node:crypto';
@@ -6,11 +6,15 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { WebSocketServer } from 'ws';
 import { futebol } from './futebol.js';
+import { conecta } from './jogos/salas.js';
+import { Pombo } from './jogos/pombo.js';
 import { RULES, MAPS, TYPES, buildMap, shape, blocked, body, rayWorld, rayActor } from './public/shared/world.js';
 
 const ROOT = path.dirname(fileURLToPath(import.meta.url));
 const PORT = process.env.PORT || 3000;
 const FAST = Number(process.env.GAME_SPEED) || 1; // só para testes: acelera os tempos
+
+const JOGOS = { pombo: conecta(Pombo) };
 
 /* ---------- arquivos ---------- */
 const MIME = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.woff2': 'font/woff2', '.jpg': 'image/jpeg' };
@@ -20,7 +24,7 @@ const server = http.createServer(async (req, res) => {
     let p = decodeURIComponent(req.url.split('?')[0]);
     if (p === '/saude') return res.end('ok');
     const page = { '/': '/index.html', '/esconde': '/esconde.html', '/futebol': '/futebol.html' }[p.length > 1 ? p.replace(/\/$/, '') : p];
-    if (page) p = page;
+    if (page) p = page; else if (Object.hasOwn(JOGOS, p.replace(/\//g, ''))) p = '/jogo.html';
     const base = p.startsWith('/three/') ? THREE : PUBLIC;
     const file = path.normalize(path.join(base, base === THREE ? p.slice(6) : p));
     if (!file.startsWith(base + path.sep) || !MIME[path.extname(file)]) throw 0;
@@ -235,6 +239,7 @@ const wss = new WebSocketServer({ server, maxPayload: 2048 });
 wss.on('connection', (ws, req) => {
   ws.live = true; ws.on('pong', () => { ws.live = true; }); ws.on('error', () => {});
   if (req.url.startsWith('/futebol')) return futebol(ws);
+  const jogo = req.url.match(/^\/ws\/(\w+)/)?.[1]; if (jogo) return Object.hasOwn(JOGOS, jogo) ? JOGOS[jogo](ws) : ws.close();
   let room = null, me = null, count = 0;
   const refill = setInterval(() => { count = 0; }, 1000);
   ws.on('message', raw => {
