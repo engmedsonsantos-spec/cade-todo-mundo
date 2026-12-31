@@ -12,9 +12,9 @@ export function sorte(q = 11) { return () => (q = q * 16807 % 2147483647) / 2147
 
 export function cena(S, { fov = 60, sombra = 20, perto = .05 } = {}) {
   const r = new T.WebGLRenderer({ canvas: S.canvas, antialias: true, powerPreference: 'high-performance' }); r.shadowMap.enabled = true; r.shadowMap.type = T.PCFShadowMap;
-  const s = new T.Scene(), cam = new T.PerspectiveCamera(fov, 1, perto, 320); s.add(new T.HemisphereLight('#fff', '#a89b8c', 2));
+  const s = new T.Scene(), cam = new T.PerspectiveCamera(fov, 1, perto, 320); const hemi = new T.HemisphereLight('#fff', '#a89b8c', 2); s.add(hemi);
   const sun = new T.DirectionalLight('#fff3da', 2.2); sun.position.set(9, 24, 11); sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048); sun.shadow.normalBias = .03; sun.shadow.bias = -.0004; s.add(sun, sun.target);
-  const C = { r, s, cam, sun, T };
+  const C = { r, s, cam, sun, hemi, T };
   C.sombra = (x, y, far = 70) => { Object.assign(sun.shadow.camera, { left: -x, right: x, top: y, bottom: -y, near: 1, far }); sun.shadow.camera.updateProjectionMatrix(); }; C.sombra(sombra, sombra * .8);
   C.tam = () => { r.setPixelRatio(S.light ? Math.min(1, devicePixelRatio) : Math.min(1.5, devicePixelRatio)); sun.castShadow = !S.light; r.setSize(innerWidth, innerHeight, false); cam.aspect = innerWidth / innerHeight; cam.updateProjectionMatrix(); };
   addEventListener('resize', C.tam); S.aoLeve = C.tam; C.tam();

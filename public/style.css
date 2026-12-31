@@ -56,3 +56,6 @@ kbd{font:inherit;background:var(--paper);color:var(--ink);border-radius:5px;padd
 @media(max-width:900px){#keys{display:none}#who li{min-width:0}#top{top:auto;bottom:80px}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 .back{color:var(--ink);margin-top:auto;padding:10px 0;align-self:flex-start}
+
+/* Hora do Rush */
+#prog{position:absolute;left:50%;bottom:26px;transform:translateX(-50%);width:min(460px,40vw);height:12px;border-radius:6px;background:var(--ink)}#prog i{position:absolute;top:-6px;width:24px;height:24px;margin-left:-12px;border-radius:50%;border:3px solid #fff;transition:left .25s linear}#prog i.eu{width:32px;height:32px;top:-10px;margin-left:-16px;z-index:2}#prog em{position:absolute;right:-14px;top:-9px;width:30px;height:30px;border-radius:8px;background:var(--sun)}#vendo{left:50%;bottom:56px;transform:translateX(-50%)}

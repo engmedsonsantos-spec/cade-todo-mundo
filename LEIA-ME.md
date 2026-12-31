@@ -2,6 +2,7 @@
 
 Jogos rápidos para jogar com a galera pelo navegador. A página inicial (`/`) deixa escolher o jogo.
 
+- **Hora do Rush** (`/rush`): corrida de obstáculos e sobrevivência para até 10, em 30 pistas (20 corridas, 6 arenas e 4 finais), com torneio de 3 fases.
 - **Só na Cabeça** (`/cabeca`, e o antigo `/fundo` leva para lá): tiro em equipe, até 5 contra 5, em 12 mapas, em rodadas ou mata-mata.
 - **Pombo Infiltrado** (`/pombo`): agentes escondidos em um bando de pombos, em 30 mapas.
 - **GP do Escritório** (`/gp`): corrida de 8 karts com 12 poderes, em 11 pistas.
@@ -71,6 +72,7 @@ No gol: A e D andam (também com a bola no ar), Espaço pula (com A ou D para o 
 - `jogos/`: servidor de cada jogo novo (`salas.js` é a base comum)
 - `public/j/`: telas dos jogos novos (`public/base.js` e `public/cena.js` são a base comum)
 - `public/shared/`: regras e mapas usados pelos dois lados: `gp.js` (pistas), `pombo-mapas.js`, `tinta.js`, `robo.js`, `carros.js`
+- `public/shared/rush.js`: pistas, obstáculos e movimento do Hora do Rush (cada pista é uma linha, montada com trechos prontos)
 - `public/shared/fundo-mapas.js`: mapas do Só na Cabeça (só o lado Laranja, o outro é espelhado)
 - `public/shared/fundo.js`: armas e regras do Só na Cabeça (dificuldade dos robôs em `jogos/fundo.js`, linha `NIVEL`)
 - `public/shared/pombo-novos.js` e `pombo-mais.js`: mapas do pombo, feitos de listas de peças
