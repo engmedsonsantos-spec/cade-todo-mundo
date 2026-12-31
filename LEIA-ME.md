@@ -3,7 +3,7 @@
 Jogos rápidos para jogar com a galera pelo navegador. A página inicial (`/`) deixa escolher o jogo.
 
 - **Só na Cabeça** (`/cabeca`, e o antigo `/fundo` leva para lá): tiro em equipe, até 5 contra 5, em 12 mapas, em rodadas ou mata-mata.
-- **Pombo Infiltrado** (`/pombo`): agentes escondidos em um bando de pombos, em 11 mapas.
+- **Pombo Infiltrado** (`/pombo`): agentes escondidos em um bando de pombos, em 30 mapas.
 - **GP do Escritório** (`/gp`): corrida de 8 karts com 12 poderes, em 11 pistas.
 - **Borrou Tudo** (`/tinta`): guerra de tinta nos 10 mapas.
 - **Quem é o Robô?** (`/robo`): tarefas secretas e gente disfarçada de robô.
@@ -73,7 +73,8 @@ No gol: A e D andam (também com a bola no ar), Espaço pula (com A ou D para o 
 - `public/shared/`: regras e mapas usados pelos dois lados: `gp.js` (pistas), `pombo-mapas.js`, `tinta.js`, `robo.js`, `carros.js`
 - `public/shared/fundo-mapas.js`: mapas do Só na Cabeça (só o lado Laranja, o outro é espelhado)
 - `public/shared/fundo.js`: armas e regras do Só na Cabeça (dificuldade dos robôs em `jogos/fundo.js`, linha `NIVEL`)
-- `public/shared/pombo-novos.js`: 8 mapas do pombo, feitos de listas de peças
+- `public/shared/pombo-novos.js` e `pombo-mais.js`: mapas do pombo, feitos de listas de peças
+- `public/shared/pombo-fisica.js`: movimento e colisão do pombo; `formas.js` é gerado por `node ferramentas/formas.mjs` quando um objeto muda de forma
 - `public/j/gp-temas.js`: cenários das pistas novas
 - `public/shared/falta.js`: física, posições das faltas e nível do robô do Na Gaveta
 - `public/futebol.js`, `public/estadio.js` e `futebol.js`: tela, estádio e salas do Na Gaveta

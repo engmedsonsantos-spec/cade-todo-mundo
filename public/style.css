@@ -37,7 +37,7 @@ summary{cursor:pointer;padding:8px 0}details p{font-size:15px;margin-bottom:8px}
 #feed li{background:var(--sun);color:var(--ink);border-radius:8px;padding:5px 14px;animation:pop .2s}
 @keyframes pop{from{transform:scale(.8);opacity:0}}
 #cross{position:absolute;left:50%;top:50%;width:8px;height:8px;margin:-4px;border-radius:50%;background:#fff;box-shadow:0 0 0 2px var(--ink)}
-#cross.shoot{width:26px;height:26px;margin:-13px;background:radial-gradient(#fff 0 2px,transparent 3px);border:3px solid #fff;box-shadow:0 0 0 1.5px var(--ink)}#cross.hit{border-color:var(--red);transform:scale(1.3)}
+#cross.shoot{width:26px;height:26px;margin:-13px;background:radial-gradient(#fff 0 2px,transparent 3px);border:3px solid #fff;box-shadow:0 0 0 1.5px var(--ink)}#cross.alvo{border-color:#ffcf33;transform:scale(.82)}#cross.hit{border-color:var(--red);transform:scale(1.3)}
 #ping{position:absolute;left:50%;top:50%;width:300px;height:300px;margin:-150px;opacity:0;transition:opacity .5s}
 #ping::before{content:"♪";position:absolute;left:50%;top:0;transform:translateX(-50%);width:40px;height:40px;line-height:40px;text-align:center;border-radius:50% 50% 50% 50%;background:var(--sun);color:var(--ink);font-size:24px}
 #prompt{position:absolute;left:50%;top:calc(50% + 46px);transform:translateX(-50%);background:var(--paper);color:var(--ink);padding:6px 14px;border-radius:8px;white-space:nowrap}
